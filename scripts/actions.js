@@ -10,6 +10,8 @@
     "close-appeal-horror",
     "close-restore-notice",
     "close-restore-notice-backdrop",
+    "confirm-reset",
+    "cancel-reset",
     "close-mobile-panels",
     "close-mobile-evidence"
   ];
@@ -64,7 +66,9 @@
     if (action === "close-mobile-panels") return setState({ mobileNavOpen: false, mobileEvidenceOpen: false }) || true;
     if (action === "toggle-risk-log") return setState({ riskLogExpanded: !state.riskLogExpanded }) || true;
     if (action === "close-search") return setState({ portalResults: [] }) || true;
-    if (action === "reset") return resetGame() || true;
+    if (action === "reset") return setState({ resetConfirmOpen: true }) || true;
+    if (action === "cancel-reset") return setState({ resetConfirmOpen: false }) || true;
+    if (action === "confirm-reset") return resetGame() || true;
     if (action === "intro-seen") return setState({ introSeen: true }) || true;
     if (action === "intro-seen-login") return setState({ introSeen: true }) || true;
     return false;
@@ -479,7 +483,7 @@
       const profile = getEvidenceProfile(submittedEvidence);
       const selectedUnit = (state.selectedUnit || "多部门材料互相引用") === "不存在明确责任单位" ? "多部门材料互相引用" : (state.selectedUnit || "多部门材料互相引用");
       if (selectedUnit !== "多部门材料互相引用") {
-        state.reviewError = "复核退回：学院意见与心理材料互作依据，不能单独采信。";
+        state.reviewError = "复核退回：或许不是只有这个部门的问题……请换一个能同时解释学院、心理、教务和家长端材料互相引用的复核口径。";
         return;
       }
       if (!profile.withdrawalReady) {

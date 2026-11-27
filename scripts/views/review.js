@@ -154,7 +154,7 @@
             </div>
           </div>
         </div>
-        <details class="review-details" ${submittedHas("e01") ? "" : "open"}>
+        <details class="review-details" data-review-details="manual" ${state.reviewManualDetailsOpen || !submittedHas("e01") ? "open" : ""}>
           <summary>手动调整本次附件 <span>${submittedEvidence.length}/${allEvidenceIds.length}</span></summary>
           <div class="review-details-body">
             <p class="muted">默认会提交全部本地附件；也可以只保留流程矛盾相关附件。</p>
@@ -216,4 +216,8 @@
     renderReview,
     renderReviewRoute
   };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = root.VoluntaryLeaveReviewView;
+  }
 })(typeof window !== "undefined" ? window : globalThis);

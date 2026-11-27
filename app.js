@@ -443,6 +443,7 @@
       ${renderForumPmPopup()}
       ${renderAppealHorrorPopup()}
       ${renderRestoreNoticeModal()}
+      ${renderResetConfirmModal()}
       ${renderToasts()}
       ${renderAccessDeniedGlitch()}
       ${renderIdentityGlitch()}`;
@@ -659,6 +660,28 @@
 
   function renderRestoreNoticeModal() {
     return Modals.renderRestoreNoticeModal(createModalContext());
+  }
+
+
+  function renderResetConfirmModal() {
+    if (!state.resetConfirmOpen) return "";
+    return h`
+      <div class="notice-modal-backdrop" data-action="cancel-reset">
+        <section class="notice-modal compact-modal" role="dialog" aria-modal="true" aria-label="确认重新开始" data-modal-panel="reset-confirm">
+          <div class="notice-modal-head">
+            <span>重新开始游戏</span>
+            <button data-action="cancel-reset" aria-label="取消重新开始">×</button>
+          </div>
+          <div class="notice-modal-body">
+            <h2>确定要重新开始吗？</h2>
+            <p>当前进度、本地取证夹和已触发的结局状态都会被清空。</p>
+            <div class="actions" style="justify-content:flex-end">
+              <button data-action="cancel-reset">取消</button>
+              <button class="danger-btn" data-action="confirm-reset">确认重新开始</button>
+            </div>
+          </div>
+        </section>
+      </div>`;
   }
 
   function renderNav() {
@@ -1074,7 +1097,8 @@
             </div>
           </div>
         </section>
-      </main>`;
+      </main>
+      ${renderResetConfirmModal()}`;
   }
 
   function bind() {
@@ -1106,6 +1130,13 @@
       });
     });
 
+    document.querySelectorAll("[data-review-details='manual']").forEach((details) => {
+      details.addEventListener("toggle", () => {
+        state = { ...state, reviewManualDetailsOpen: details.open };
+        saveState();
+      });
+    });
+
     document.querySelectorAll("[data-pick-evidence]").forEach((button) => {
       button.addEventListener("click", () => {
         if (isInteractionLocked()) return;
@@ -1115,7 +1146,7 @@
         const selected = current.includes(id)
           ? current.filter((item) => item !== id)
           : [...current, id];
-        setState({ selectedEvidence: selected, reviewSelectionMode: "manual", reviewError: "" });
+        setState({ selectedEvidence: selected, reviewSelectionMode: "manual", reviewError: "", reviewManualDetailsOpen: true });
       });
     });
 

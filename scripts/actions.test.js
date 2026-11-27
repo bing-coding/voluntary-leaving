@@ -265,3 +265,24 @@ test("review actions select route evidence and submit rollback", () => {
   assert.equal(context.state.permissionLevel, "reviewing");
   assert.equal(context.state.reviewRouteStep, 1);
 });
+
+
+test("reset action requires confirmation", () => {
+  const context = ctx();
+  Actions.handleAction(context, "reset");
+  assert.equal(context.state.resetConfirmOpen, true);
+  assert.equal(context.state.reset, undefined);
+
+  Actions.handleAction(context, "cancel-reset");
+  assert.equal(context.state.resetConfirmOpen, false);
+
+  Actions.handleAction(context, "reset");
+  Actions.handleAction(context, "confirm-reset");
+  assert.equal(context.state.reset, true);
+});
+
+test("single unit review error hints at multi-system responsibility", () => {
+  const context = ctx({ selectedUnit: "心理中心", selectedEvidence: ["e01", "e02", "e07"] });
+  Actions.handleAction(context, "submit-review");
+  assert.match(context.state.reviewError, /或许不是只有这个部门的问题/);
+});

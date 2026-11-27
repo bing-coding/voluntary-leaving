@@ -35,7 +35,9 @@
     "mobileNavOpen",
     "mobileEvidenceOpen",
     "restoreNoticePopup",
-    "voluntaryConfirmOpen"
+    "voluntaryConfirmOpen",
+    "resetConfirmOpen",
+    "reviewManualDetailsOpen"
   ];
 
   function createInitialState() {
@@ -107,6 +109,8 @@
       mobileEvidenceOpen: false,
       restoreNoticePopup: false,
       voluntaryConfirmOpen: false,
+      resetConfirmOpen: false,
+      reviewManualDetailsOpen: false,
       withdrawAttempts: 0
     };
   }
