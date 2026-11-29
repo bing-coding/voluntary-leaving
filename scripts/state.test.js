@@ -203,3 +203,42 @@ test("legacy Gu evidence remains collected without treating a viewed notice as s
   assert.equal(viewed.guNoticeSaved, false);
   assert.deepEqual(viewed.evidence, ["e09"]);
 });
+
+test("B4 comparison persists only its recorded result and resets with the game", () => {
+  const storage = createStorage();
+  State.saveState({
+    ...State.createInitialState(),
+    evidence: ["e08", "e17"],
+    b4TimelineCompared: true,
+    b4TimelineModal: true
+  }, { storage });
+  const saved = JSON.parse(storage.getItem(State.STORAGE_KEY));
+  assert.equal(saved.b4TimelineCompared, true);
+  assert.equal(Object.hasOwn(saved, "b4TimelineModal"), false);
+  const loaded = State.loadState({ storage, evidenceMap: { e08: true, e17: true } });
+  assert.equal(loaded.b4TimelineCompared, true);
+  assert.equal(loaded.b4TimelineModal, false);
+  assert.deepEqual(loaded.evidence, ["e08", "e17"]);
+  const reset = State.resetStoredState({ storage });
+  assert.equal(reset.b4TimelineCompared, false);
+  assert.equal(reset.b4TimelineModal, false);
+  assert.deepEqual(reset.evidence, []);
+});
+
+test("legacy B4 clues do not imply that monitoring records were already compared", () => {
+  for (const evidence of [["e08"], ["e17"], ["e08", "e17"]]) {
+    const storage = createStorage({ [State.STORAGE_KEY]: JSON.stringify({ evidence }) });
+    const loaded = State.loadState({ storage, evidenceMap: { e08: true, e17: true } });
+    assert.deepEqual(loaded.evidence, evidence);
+    assert.equal(loaded.b4TimelineCompared, false);
+    assert.equal(loaded.b4TimelineModal, false);
+  }
+  for (const evidence of [[], ["e08"], ["e17"]]) {
+    const storage = createStorage({
+      [State.STORAGE_KEY]: JSON.stringify({ evidence, b4TimelineCompared: true })
+    });
+    const loaded = State.loadState({ storage, evidenceMap: { e08: true, e17: true } });
+    assert.equal(loaded.b4TimelineCompared, false);
+    assert.deepEqual(loaded.evidence, evidence);
+  }
+});

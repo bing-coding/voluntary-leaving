@@ -74,21 +74,20 @@
   }
 
   function renderAffairsEvidenceModal(ctx) {
-    const { state, h } = ctx;
+    const { state, h, has } = ctx;
     if (!state.affairsModal) return "";
     const items = {
       mengqing: {
-        title: "材料归档优秀志愿者公示",
+        title: "学生事务材料电子化志愿服务优秀候选公示",
         tag: "学生事务 / 公示附件",
-        evidence: "证据 15 · 孟清曾参与学生事务材料补录",
+        evidence: "证据 15 · 孟清曾参与旧档电子化",
         body: [
           ["公示批次", "2026 春季学生志愿服务时长公示"],
           ["候选学生", `<span class="evidence-key">孟清</span>`],
-          ["岗位内容", "处分、申诉、推免复核旧档扫描及编号补录"],
-          ["交接记录", `<span class="evidence-key">GCZ-2024-discipline-withdraw</span> 由学院学生工作办公室接收，接收人：<span class="evidence-key">周启明</span>`],
-          ["同批缓存", `<span class="evidence-key">recommend_rank_cache</span> 由学院学生工作办公室接收，接收人：<span class="evidence-key">周启明</span>`]
-        ],
-        note: `孟清参与旧档扫描和编号补录，和 <span class="evidence-key">顾天泽</span> 材料存在接触机会。`
+          ["服务岗位", "学生事务档案电子化"],
+          ["工作内容", "协助旧档扫描、目录核对及编号录入。"],
+          ["推荐评语", "熟悉学生事务归档流程。"]
+        ]
       },
       xzy: {
         title: "谈话材料历史版本记录",
@@ -155,10 +154,9 @@
             <div class="archive-result affairs-record">
               ${item.body.map(([label, text]) => `<div><span>${label}</span><strong>${text}</strong></div>`).join("")}
             </div>
-            <div class="affairs-note">${item.note}</div>
-            <div class="notice-attachment">已写入本地取证夹：${item.evidence}</div>
+            ${has("e15") ? `<div class="notice-attachment">已写入本地取证夹：${item.evidence}</div>` : ""}
             <div class="actions" style="justify-content:flex-end">
-              <button class="primary" data-action="close-affairs-modal">我已查看</button>
+              <button class="primary" data-action="mengqing-record" ${has("e15") ? "disabled" : ""}>${has("e15") ? "岗位信息已记录" : "记录岗位信息"}</button>
             </div>
           </div>
         </section>
@@ -327,6 +325,34 @@
             ${state.guNoticeSaved && !canCompare && !has("e18") ? `<div class="evidence-note">已保存，可在取得相关材料后对照。</div>` : ""}
             `}
             ${has("e18") ? `<div class="evidence-note">已写入本地取证夹：证据 18 · 顾天泽加分材料与争议旧档关联</div>` : ""}
+          </div>
+        </section>
+      </div>`;
+  }
+
+  function renderB4TimelineModal(ctx) {
+    const { state, h, has } = ctx;
+    if (!state.b4TimelineModal || !has("e08") || !has("e17")) return "";
+    return h`
+      <div class="notice-modal-backdrop" data-action="close-b4-timeline-backdrop">
+        <section class="notice-modal" role="dialog" aria-modal="true" aria-label="刷卡与监控记录" data-modal-panel="b4-timeline">
+          <div class="notice-modal-head">
+            <span>本地取证 / 时间对照</span>
+            <button data-action="close-b4-timeline" data-close-control="b4-timeline" aria-label="关闭时间对照">×</button>
+          </div>
+          <div class="notice-modal-body">
+            <h2>刷卡与监控记录</h2>
+            <div class="notice-meta">来源：校园卡流水 / B4 处置附件</div>
+            <div class="archive-result">
+              <div>23:17　B4 侧门门禁成功 · 卡号尾号 A713</div>
+              <div>23:19　B4 摄像头离线 · 处置附件 C</div>
+              <div>23:20　校医院旁售货机消费成功 · 卡号尾号 A713</div>
+            </div>
+            <p>监控离线时间在两笔流水之间。持卡人身份及设备离线原因尚不能确定。</p>
+            <div class="actions" style="justify-content:flex-end">
+              <button class="primary" data-action="b4-record-comparison" ${state.b4TimelineCompared ? "disabled" : ""}>${state.b4TimelineCompared ? "对照已记录" : "记录对照"}</button>
+            </div>
+            ${state.b4TimelineCompared ? `<div class="evidence-note">已补入证据 08。</div>` : ""}
           </div>
         </section>
       </div>`;
@@ -508,6 +534,7 @@
     renderWorkOrderFlowModal,
     renderPublicChainModal,
     renderGuTimelineModal,
+    renderB4TimelineModal,
     renderIntroModal,
     renderVoluntaryConfirmModal,
     renderLibraryEggModal,

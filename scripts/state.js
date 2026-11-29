@@ -12,6 +12,7 @@
     publicChainModal: false,
     guTimelineModal: false,
     guComparisonVisible: false,
+    b4TimelineModal: false,
     libraryEgg: "",
     forumThread: "",
     forumPmPopup: false,
@@ -70,6 +71,8 @@
       publicChainModal: false,
       guTimelineModal: false,
       guComparisonVisible: false,
+      b4TimelineModal: false,
+      b4TimelineCompared: false,
       libraryEgg: "",
       forumThread: "",
       forumPmUnlocked: false,
@@ -153,6 +156,7 @@
       loaded.evidence = Array.isArray(loaded.evidence) ? loaded.evidence.filter((id) => evidenceMap[id]) : [];
       // Keep previously collected news evidence when upgrading an existing session.
       loaded.guNoticeSaved = loaded.guNoticeSaved === true || loaded.evidence.includes("e18");
+      loaded.b4TimelineCompared = loaded.b4TimelineCompared === true && loaded.evidence.includes("e08") && loaded.evidence.includes("e17");
       loaded.messageLog = Array.isArray(loaded.messageLog) ? loaded.messageLog.slice(-8) : [];
       if (!loaded.selectedUnit) loaded.selectedUnit = "多部门材料互相引用";
       if (!loaded.reviewSelectionMode) loaded.reviewSelectionMode = "flow";

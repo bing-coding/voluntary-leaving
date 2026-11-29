@@ -11,7 +11,10 @@
       return found.map((id) => {
         const item = EVIDENCE[id];
         const fileName = `${item[0].replace("证据 ", "evidence_")}_${item[1]}.txt`;
-        return `<div class="evidence-item ${state.recentEvidenceId === id ? "new" : ""}"><div><strong>□ ${escapeHtml(fileName)}</strong><p>${escapeHtml(item[2])}</p></div><small>LOCAL</small></div>`;
+        const timeline = id === "e08" && state.b4TimelineCompared && collected.has("e17")
+          ? "B4 处置附件记载，摄像头于 23:19 离线，时间介于两笔流水之间。持卡人身份及设备离线原因尚不能确定。"
+          : "";
+        return `<div class="evidence-item ${state.recentEvidenceId === id ? "new" : ""}"><div><strong>□ ${escapeHtml(fileName)}</strong><p>${escapeHtml(item[2])}</p>${timeline ? `<p>${escapeHtml(timeline)}</p>` : ""}</div><small>LOCAL</small></div>`;
       }).join("");
     }
 
@@ -22,6 +25,7 @@
           <span>${chain.ids.includes(state.recentEvidenceId) ? '<em class="story-chain-new">新增</em> ' : ""}${chain.done}/${chain.ids.length}</span>
         </summary>
         <p>${escapeHtml(chain.revealed ? chain.statement : chain.placeholder)}</p>
+        ${chain.supplement ? `<p>${escapeHtml(chain.supplement)}</p>` : ""}
         <div class="story-chain-evidence">${renderEvidence(chain.ids)}</div>
       </details>`).join("")}
       <details class="case-summary" data-evidence-details="summary" ${isOpen("summary")}>

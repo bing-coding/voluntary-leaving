@@ -103,6 +103,54 @@ test("affairs evidence modal renders xzy variant", () => {
   assert.match(html, /历史草稿 A/);
 });
 
+test("Mengqing public notice shows the job without internal case information", () => {
+  for (const collected of [false, true]) {
+    const html = Modals.renderAffairsEvidenceModal(ctx({ affairsModal: "mengqing" }, {
+      has: (id) => id === "e15" && collected
+    }));
+    assert.match(html, /孟清/);
+    assert.match(html, /旧档扫描/);
+    assert.match(html, /目录核对/);
+    assert.match(html, /编号录入/);
+    assert.doesNotMatch(html, /GCZ|recommend_rank_cache|周启明|顾天泽|处分撤回|保研复核|接触机会/);
+    const recordButton = html.match(/<button\b[^>]*data-action="mengqing-record"[^>]*>/);
+    assert.ok(recordButton);
+    assert.equal(/\bdisabled\b/.test(recordButton[0]), collected);
+    if (!collected) assert.doesNotMatch(html, /已写入本地取证夹/);
+  }
+});
+
+test("B4 comparison dialog is hidden until both source records have been collected", () => {
+  for (const evidence of [[], ["e08"], ["e17"]]) {
+    assert.equal(Modals.renderB4TimelineModal(ctx({ b4TimelineModal: true }, {
+      has: (id) => evidence.includes(id)
+    })), "");
+  }
+  assert.equal(Modals.renderB4TimelineModal(ctx({ b4TimelineModal: false }, {
+    has: (id) => ["e08", "e17"].includes(id)
+  })), "");
+});
+
+test("B4 comparison keeps the monitoring timestamp between the two card records", () => {
+  const html = Modals.renderB4TimelineModal(ctx({ b4TimelineModal: true }, {
+    has: (id) => ["e08", "e17"].includes(id)
+  }));
+  assert.match(html, /role="dialog"/);
+  assert.match(html, /B4/);
+  assert.match(html, /处置附件/);
+  assert.match(html, /校医院/);
+  assert.ok(html.indexOf("23:17") < html.indexOf("23:19"));
+  assert.ok(html.indexOf("23:19") < html.indexOf("23:20"));
+  const recordButton = html.match(/<button\b[^>]*data-action="b4-record-comparison"[^>]*>/);
+  assert.ok(recordButton);
+  assert.doesNotMatch(recordButton[0], /\bdisabled\b/);
+  assert.doesNotMatch(html, /随后离线|故意关闭|持卡人是林华灿/);
+  const recorded = Modals.renderB4TimelineModal(ctx({ b4TimelineModal: true, b4TimelineCompared: true }, {
+    has: (id) => ["e08", "e17"].includes(id)
+  }));
+  assert.match(recorded.match(/<button\b[^>]*data-action="b4-record-comparison"[^>]*>/)[0], /\bdisabled\b/);
+});
+
 test("public chain modal enables evidence action after three fields", () => {
   const html = Modals.renderPublicChainModal(ctx({ publicChainModal: true, publicChainFields: ["supplier", "partner", "minutes"] }));
   assert.match(html, /形成核验记录 3\/3/);

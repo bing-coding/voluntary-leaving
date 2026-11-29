@@ -15,9 +15,12 @@ const EVIDENCE = {
   e02: {},
   e03: {},
   e07: {},
+  e08: {},
   e09: {},
   e11: {},
   e14: {},
+  e15: {},
+  e17: {},
   e18: {},
   e19: {},
   e20: {},
@@ -49,6 +52,9 @@ function ctx(overrides = {}) {
     guNoticeSaved: false,
     guComparisonVisible: false,
     guTimelineModal: false,
+    affairsModal: "",
+    b4TimelineModal: false,
+    b4TimelineCompared: false,
     ...overrides
   };
   const ended = [];
@@ -192,6 +198,88 @@ test("guide action keeps the session intro available", () => {
   Actions.handleAction(context, "guide-seen");
   assert.equal(context.state.guideSeen, true);
   assert.equal(context.state.introSeen, false);
+});
+
+test("Mengqing notice records only after the player chooses to keep the job information", () => {
+  const context = ctx();
+  const addEvidence = context.addEvidence;
+  let writes = 0;
+  context.addEvidence = (id) => { writes += 1; addEvidence(id); };
+  Actions.handleAction(context, "mengqing-record");
+  assert.deepEqual(context.state.evidence, []);
+  Actions.handleAction(context, "mengqing-volunteer");
+  assert.equal(context.state.affairsModal, "mengqing");
+  assert.deepEqual(context.state.evidence, []);
+  Actions.handleAction(context, "mengqing-record");
+  assert.deepEqual(context.state.evidence, ["e15"]);
+  Actions.handleAction(context, "mengqing-record");
+  assert.equal(writes, 1);
+  Actions.handleAction(context, "close-affairs-modal");
+  Actions.handleAction(context, "mengqing-volunteer");
+  assert.deepEqual(context.state.evidence, ["e15"]);
+  assert.equal(writes, 1);
+  const wrongModal = ctx({ affairsModal: "xzy" });
+  Actions.handleAction(wrongModal, "mengqing-record");
+  assert.deepEqual(wrongModal.state.evidence, []);
+});
+
+for (const order of ["card-first", "attachments-first"]) {
+  test(`B4 monitoring comparison requires both sources and survives an intervening reload (${order})`, () => {
+    const context = ctx({ studentStatusRestored: true });
+    const reload = () => {
+      const values = {};
+      const storage = {
+        getItem: (key) => values[key] ?? null,
+        setItem: (key, value) => { values[key] = value; }
+      };
+      State.saveState(context.state, { storage });
+      Object.assign(context.state, State.loadState({ storage, evidenceMap: EVIDENCE }));
+    };
+    const collectCard = () => {
+      const fields = order === "card-first" ? ["card-b4", "card-hospital"] : ["card-hospital", "card-b4"];
+      Actions.handleAction(context, fields[0]);
+      assert.equal(context.state.evidence.includes("e08"), false);
+      Actions.handleAction(context, fields[1]);
+      assert.equal(context.state.evidence.includes("e08"), true);
+      assert.equal(context.state.b4TimelineCompared, false);
+    };
+    if (order === "card-first") collectCard();
+    else Actions.handleAction(context, "library-b4-attachments");
+    Actions.handleAction(context, "b4-compare");
+    assert.equal(context.state.b4TimelineModal, false);
+    reload();
+    if (order === "card-first") Actions.handleAction(context, "library-b4-attachments");
+    else collectCard();
+    assert.deepEqual([...context.state.evidence].sort(), ["e08", "e17"]);
+    Actions.handleAction(context, "b4-record-comparison");
+    assert.equal(context.state.b4TimelineCompared, false);
+    Actions.handleAction(context, "b4-compare");
+    assert.equal(context.state.b4TimelineModal, true);
+    assert.equal(context.state.b4TimelineCompared, false);
+    Actions.handleAction(context, "b4-record-comparison");
+    assert.equal(context.state.b4TimelineCompared, true);
+    const logsAfterRecording = [...context.state.riskLogs];
+    Actions.handleAction(context, "b4-record-comparison");
+    assert.deepEqual(context.state.riskLogs, logsAfterRecording);
+    assert.deepEqual([...context.state.evidence].sort(), ["e08", "e17"]);
+    Actions.handleAction(context, "close-b4-timeline");
+    assert.equal(context.state.b4TimelineModal, false);
+    reload();
+    assert.equal(context.state.b4TimelineCompared, true);
+    assert.equal(context.state.b4TimelineModal, false);
+    Actions.handleAction(context, "b4-compare");
+    assert.equal(context.state.b4TimelineModal, true);
+    assert.equal(context.state.b4TimelineCompared, true);
+  });
+}
+
+test("B4 comparison cannot record with either source missing, even with a stale modal flag", () => {
+  for (const evidence of [[], ["e08"], ["e17"]]) {
+    const context = ctx({ evidence, b4TimelineModal: true });
+    Actions.handleAction(context, "b4-record-comparison");
+    assert.equal(context.state.b4TimelineCompared, false);
+    assert.deepEqual(context.state.evidence, evidence);
+  }
 });
 
 for (const order of ["notice-first", "library-first"]) {

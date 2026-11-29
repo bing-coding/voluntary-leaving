@@ -456,6 +456,7 @@
       ${renderWorkOrderFlowModal()}
       ${renderPublicChainModal()}
         ${renderGuTimelineModal()}
+        ${Modals.renderB4TimelineModal(createModalContext())}
         ${renderIntroModal()}
         ${renderVoluntaryConfirmModal()}
         ${renderLibraryEggModal()}
@@ -739,46 +740,47 @@
   }
 
   function getStoryChains() {
+    const b4RoleReady = has("e09") && has("e15");
+    const b4RecordsReady = has("e09") && has("e17");
     return [
       {
         id: "flow",
-        title: "离校流程伪造链",
+        title: "离校流程异常",
         placeholderTitle: "离校流程材料",
         ids: ["e01", "e02", "e03", "e04", "e05", "e06", "e07", "e12", "e13", "e14", "e16"],
-        revealAt: 3,
-        placeholder: "这些材料都来自离校流程本身。继续核对时间、来源和端口口径。",
-        statement: "这些材料指向同一件事：离校流程不是由林华灿主动发起，而是先存在离校审批，再由多个端口补齐材料。"
+        revealed: ["e01", "e07", "e14"].every(has),
+        statement: "部门确认早于本人提交，多部门使用同一处理 IP；归档又将原始谈话、家长回复和风险标签拼接为自愿退学结论。"
       },
       {
         id: "b4",
-        title: "孟清与 B4 事故链",
+        title: "孟清与 B4 记录",
         placeholderTitle: "待归档材料组 B",
         ids: ["e08", "e09", "e11", "e15", "e17", "e20"],
-        revealAt: 3,
-        placeholder: "这组材料暂时还没有形成稳定指向。先把已出现的地点、编号和旧记录留在取证夹里。",
-        statement: "孟清的事不是传闻。她接触过顾天泽材料链，并在 B4 档案原始附件与事故处置记录中留下了痕迹。"
+        revealed: b4RoleReady || b4RecordsReady,
+        statement: b4RecordsReady
+          ? `${b4RoleReady ? "孟清曾参与档案整理，并调阅过顾天泽的相关旧档。" : "孟清曾调阅顾天泽的相关旧档。"}B4 处置附件保留了她的批注，以及当晚监控离线和救援联络记录。`
+          : "孟清不仅参与档案整理，也实际调阅过顾天泽相关材料。"
       },
       {
         id: "interest",
-        title: "顾天泽与利益链",
+        title: "顾天泽的加分与候选资格",
         placeholderTitle: "待归档材料组 C",
         ids: ["e18", "e19", "e20", "e21"],
-        revealAt: 3,
-        placeholder: "这组材料与公开附件、项目记录或名单缓存有关。证据不足时不自动生成结论。",
-        statement: "顾天泽被保护涉及的人情关系复杂，牵动处分撤回、成绩补录、平台采购、会议纪要和推免候选资格。"
+        revealed: has("e18") && has("e21"),
+        statement: "顾天泽的加分附件出现在孟清调阅的旧档中；林华灿被移出候选名单后，顾天泽排名随即上移。",
+        supplement: has("e19") && has("e20") ? "采购文件显示平台接入多个学生事务端口；会议纪要要求先处理学生状态，再刷新候选名单。" : ""
       },
       {
         id: "motive",
-        title: "林华灿被处理的动机",
+        title: "林华灿被处理的可能动机",
         placeholderTitle: "待归档材料组 D",
         ids: ["e08", "e10", "e11", "e13", "e19", "e21"],
-        revealAt: 4,
-        placeholder: "这组材料可能解释为什么多个系统同时处理同一个学生。需要更多交叉来源。",
-        statement: "林华灿危险的地方不只是看见了 B4发生的事，也在于他的身份、论坛痕迹和候选名单位置能把两条线连起来。"
+        revealed: ["e10", "e13", "e21"].every(has),
+        statement: "林华灿的邮件被自动转发，风险说明被纳入退学材料；他失去候选资格后，顾天泽受益。推动他离校可能与此有关。"
       }
     ].map((chain) => {
       const done = chain.ids.filter(has).length;
-      return { ...chain, done, revealed: done >= chain.revealAt };
+      return { ...chain, done, placeholder: "关联尚待核验。" };
     });
   }
 
@@ -1298,6 +1300,7 @@
       ["workOrderFlowModal", "close-flow-modal"],
       ["publicChainModal", "close-public-chain"],
       ["guTimelineModal", "close-gu-timeline"],
+      ["b4TimelineModal", "close-b4-timeline"],
       ["libraryEgg", "close-library-egg"],
       ["forumThread", "close-forum-thread"],
       ["forumPmPopup", "close-forum-pm"],

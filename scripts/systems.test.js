@@ -85,7 +85,38 @@ test("card view marks B4 and hospital inspected times", () => {
   const html = SystemViews.renderCard(ctx({ inspectedFields: ["card-b4", "card-hospital"], evidence: ["e08"] }));
   assert.match(html, /23:17/);
   assert.match(html, /inspect-token marked/);
-  assert.match(html, /evidence_cctv_b4_gate_v3/);
+  assert.match(html, /23:20/);
+  assert.doesNotMatch(html, /evidence_cctv_b4_gate_v3|摄像头随后离线/);
+});
+
+test("the card page keeps its basic clue free of monitoring facts and pictures", () => {
+  for (const state of [
+    {},
+    { evidence: ["e08"] },
+    { evidence: ["e08"], b4TimelineCompared: true }
+  ]) {
+    const html = SystemViews.renderCard(ctx(state));
+    assert.doesNotMatch(html, /23:19|摄像头|监控|离线|evidence_cctv_b4_gate_v3/);
+  }
+  const compared = SystemViews.renderCard(ctx({ evidence: ["e08", "e17"], b4TimelineCompared: true }));
+  assert.doesNotMatch(compared, /evidence_cctv_b4_gate_v3/);
+});
+
+test("either source page offers B4 comparison only after both clues are available", () => {
+  for (const evidence of [[], ["e08"], ["e17"], ["e08", "e17"]]) {
+    const context = ctx({ evidence, studentStatusRestored: true });
+    const ready = evidence.includes("e08") && evidence.includes("e17");
+    assert.equal(SystemViews.renderCard(context).includes('data-action="b4-compare"'), ready);
+    assert.equal(SystemViews.renderLibrary(context).includes('data-action="b4-compare"'), ready);
+  }
+});
+
+test("the CCTV still belongs to the collected B4 attachments, not card evidence", () => {
+  for (const evidence of [[], ["e08"], ["e17"], ["e08", "e17"]]) {
+    const context = ctx({ evidence, studentStatusRestored: true });
+    assert.equal(SystemViews.renderLibrary(context).includes("evidence_cctv_b4_gate_v3"), evidence.includes("e17"));
+    assert.doesNotMatch(SystemViews.renderCard(context), /evidence_cctv_b4_gate_v3/);
+  }
 });
 
 test("library print guidance is masked only after the B4 record is obtained", () => {

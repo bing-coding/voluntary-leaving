@@ -76,8 +76,10 @@
                   <div>备注：学生端旧口径仍写作“突发疾病送医 / 长期休学”。</div>
                 </div>
                 <div class="actions"><button class="primary" data-action="library-b4-attachments">${has("e17") ? "已纳入补充材料" : "记录 B4 附件目录"}</button></div>
-                ${has("e17") ? `<div class="notice" style="margin-top:10px">B4 附件目录已作为复学后补充调查材料纳入本地取证夹。</div>` : `<p class="muted" style="margin-top:8px">目录本身不再沉默：点击后会写入本地取证夹。</p>`}
+                ${has("e17") ? `<div class="notice" style="margin-top:10px">B4 处置附件已记录。</div>
+                <figure style="margin:12px 0"><img class="asset" src="./assets/evidence_cctv_b4_gate_v3.jpg" alt="B4 处置附件中的侧门监控静帧" /><figcaption>附件 C · B4 侧门监控静帧</figcaption></figure>` : ""}
               </div>` : ""}
+              ${has("e08") && has("e17") ? `<div class="actions"><button data-action="b4-compare">对照时间记录</button></div>` : ""}
             </div>
           </div>
           ${has("e09") ? `<img class="asset" src="./assets/env_library_archive_room_v3.jpg" alt="图书馆档案室" />` : ""}
@@ -132,10 +134,10 @@
                   <tr><td><button class="inspect-token ${inspected("card-hospital") ? "marked" : ""}" data-action="card-hospital">23:20</button></td><td>校医院旁 自动售货机</td><td>消费成功</td></tr>
                 </table>
               </div>
-              ${has("e08") ? `<div class="red-note">同一脱敏卡号三分钟内跨越 B4 侧门与校医院售货机，且 B4 摄像头随后离线。</div>` : ""}
+              ${has("e08") ? `<div class="red-note">两条记录来自同一脱敏卡号，相隔三分钟。</div>` : ""}
+              ${has("e08") && has("e17") ? `<div class="actions"><button data-action="b4-compare">对照时间记录</button></div>` : ""}
             </div>
           </div>
-          ${has("e08") ? `<img class="asset" src="./assets/evidence_cctv_b4_gate_v3.jpg" alt="B4 侧门 CCTV 静帧" />` : ""}
         </div>
       </div>`;
   }

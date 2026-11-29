@@ -5,6 +5,8 @@
     "close-notice-backdrop",
     "close-pdf-properties",
     "close-pdf-properties-backdrop",
+    "close-b4-timeline",
+    "close-b4-timeline-backdrop",
     "close-library-egg",
     "close-forum-thread",
     "close-forum-pm",
@@ -40,6 +42,7 @@
       "close-flow-modal-backdrop": "close-flow-modal",
       "close-public-chain-backdrop": "close-public-chain",
       "close-gu-timeline-backdrop": "close-gu-timeline",
+      "close-b4-timeline-backdrop": "close-b4-timeline",
       "close-forum-pm-backdrop": "close-forum-pm",
       "close-restore-notice-backdrop": "close-restore-notice"
     };
@@ -55,6 +58,7 @@
     if (action === "close-flow-modal") return setState({ workOrderFlowModal: false }) || true;
     if (action === "close-public-chain") return setState({ publicChainModal: false }) || true;
     if (action === "close-gu-timeline") return setState({ guTimelineModal: false, guComparisonVisible: false }) || true;
+    if (action === "close-b4-timeline") return setState({ b4TimelineModal: false }) || true;
     if (action === "close-library-egg") return setState({ libraryEgg: "" }) || true;
     if (action === "close-forum-thread") return setState({ forumThread: "" }) || true;
     if (action === "close-forum-pm") return setState({ forumPmPopup: false }) || true;
@@ -123,12 +127,15 @@
   function handlePortalAction(ctx, action) {
     const { state, act, unlock, inspectField, addEvidence, toast, addRiskLog, buildPortalResults, flashAccount, has } = ctx;
     if (action === "mengqing-volunteer") return act(() => {
-      addEvidence("e15");
       inspectField("mengqing-volunteer");
       state.affairsModal = "mengqing";
-      addRiskLog("学生查看孟清志愿服务与学生事务材料补录记录。");
+      addRiskLog("学生查看孟清志愿服务公示。");
       unlock("library");
     }, 4) || true;
+    if (action === "mengqing-record") return act(() => {
+      if (state.affairsModal !== "mengqing" || has("e15")) return;
+      addEvidence("e15");
+    }, 0) || true;
     if (action === "xzy-draft") return act(() => {
       addEvidence("e16");
       inspectField("xzy-draft");
@@ -365,6 +372,16 @@
         unlock("review");
       }
     }, 3) || true;
+    if (action === "b4-compare") return act(() => {
+      if (!has("e08") || !has("e17")) return;
+      state.b4TimelineModal = true;
+    }, 0) || true;
+    if (action === "b4-record-comparison") return act(() => {
+      if (!has("e08") || !has("e17") || !state.b4TimelineModal || state.b4TimelineCompared) return;
+      state.b4TimelineCompared = true;
+      toast("时间对照已补入证据 08。");
+      addRiskLog("学生对照校园卡流水与 B4 监控离线时间。");
+    }, 0) || true;
     if (action === "forum-search") {
       const value = document.getElementById("forum-search")?.value || "";
       return act(() => {

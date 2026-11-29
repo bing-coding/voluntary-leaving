@@ -28,7 +28,7 @@
               <div>
                 <span>06-21</span>
                 <h3><button class="inspect-token ${has("e15") ? "marked" : ""}" data-action="mengqing-volunteer">学生事务材料电子化志愿服务优秀候选公示</button></h3>
-                <p>孟清负责处分、申诉、推免复核旧档扫描及编号补录，推荐评语为“熟悉学生事务归档流程”。</p>
+                <p>孟清参与旧档扫描、目录核对及编号录入，推荐评语为“熟悉学生事务归档流程”。</p>
               </div>
             </article>
           </div>
@@ -39,7 +39,6 @@
               <li><strong>组织证明</strong><span>学生组织证明可在线申请。</span></li>
             </ul>
             <div class="actions"><button data-action="xzy-draft">查看谈话材料历史版本</button></div>
-            ${has("e15") ? `<div class="archive-result" style="margin-top:10px"><div>交接记录：GCZ-2024-discipline-withdraw 由学院学生工作办公室接收。</div><div>同批缓存：recommend_rank_cache 由学院学生工作办公室接收。</div><div>接收人：周启明。</div></div>` : ""}
             ${has("e16") ? `<div class="archive-result" style="margin-top:10px"><div>历史草稿：事项范围为课程退选与休息说明。</div><div>撤回记录：xzy_admin 撤回原草稿。</div><div>补录结果：学院学生工作办公室补录为离校意愿。</div></div>` : ""}
           </div>
         </section>

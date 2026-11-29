@@ -1,5 +1,8 @@
 const assert = require("node:assert/strict");
 const PortalViews = require("./views/portal.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 
 const h = (strings, ...values) => strings.reduce((out, string, index) => out + string + (values[index] ?? ""), "");
 const header = (title, desc, tag = "") => `<div class="panel-head"><div><h1>${title}</h1><p>${desc}</p></div>${tag}</div>`;
@@ -38,7 +41,28 @@ test("affairs view marks collected Mengqing evidence", () => {
   const html = PortalViews.renderAffairs(ctx({ evidence: ["e15"] }));
   assert.match(html, /学生事务服务大厅/);
   assert.match(html, /inspect-token marked/);
-  assert.match(html, /GCZ-2024-discipline-withdraw/);
+  assert.doesNotMatch(html, /GCZ-2024-discipline-withdraw|recommend_rank_cache|周启明|顾天泽/);
+  assert.match(html, /旧档扫描/);
+  assert.match(html, /目录核对/);
+  assert.match(html, /编号录入/);
+});
+
+test("uncollected volunteer notice also keeps case details out of the public page", () => {
+  const html = PortalViews.renderAffairs(ctx());
+  assert.match(html, /data-action="mengqing-volunteer"/);
+  assert.doesNotMatch(html, /GCZ-2024-discipline-withdraw|recommend_rank_cache|周启明|顾天泽|处分、申诉、推免复核/);
+});
+
+test("the volunteer clue does not unlock a person absent from its source notice", () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "..", "game-data.js"), "utf8"), context);
+  const data = context.window.VoluntaryLeaveData;
+  const zhou = data.CLUE_TERMS.find((term) => term.label === "周启明");
+  assert.ok(zhou);
+  assert.equal(zhou.appearsWhen.includes("e15"), false);
+  assert.equal(zhou.appearsWhen.includes("e09"), true);
+  assert.doesNotMatch(data.EVIDENCE.e15.join(" "), /顾天泽|周启明|处分、申诉、推免复核/);
+  assert.doesNotMatch(data.EVIDENCE.e08.join(" "), /摄像头|监控|离线/);
 });
 
 test("work view shows risk logs and flow shortcut", () => {

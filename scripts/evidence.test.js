@@ -55,6 +55,10 @@ function panel(html, id) {
   return match[0];
 }
 
+function conclusion(html, id) {
+  return panel(html, id).split('<div class="story-chain-evidence">')[0];
+}
+
 function test(name, fn) {
   try { fn(); console.log(`ok - ${name}`); }
   catch (error) { console.error(`not ok - ${name}`); throw error; }
@@ -67,7 +71,7 @@ test("one collected clue is readable before its chain conclusion unlocks", () =>
   const flow = panel(dock, "flow");
   assert.match(flow, /evidence_01_流程节点时间错误\.txt/);
   assert.match(flow, /学院、心理中心和家长确认早于学生本人提交申请。/);
-  assert.doesNotMatch(flow, /离校流程伪造链|先存在离校审批/);
+  assert.doesNotMatch(flow, /离校流程异常|部门确认早于本人提交/);
   assert.doesNotMatch(dock, /evidence_02_/);
 });
 
@@ -85,13 +89,92 @@ test("all 21 clues remain reachable and uncollected evidence files stay hidden",
   assert.match(panel(shared, "interest"), /evidence_20_/);
 });
 
-test("chain titles and conclusions still require their original evidence threshold", () => {
-  const below = renderGame({ evidence: ["e08", "e09"] }).dock;
-  assert.doesNotMatch(panel(below, "b4"), /孟清与 B4 事故链|孟清的事不是传闻/);
-  const ready = renderGame({ evidence: ["e08", "e09", "e11"] }).dock;
-  assert.match(panel(ready, "b4"), /孟清与 B4 事故链/);
-  assert.match(panel(ready, "b4"), /孟清的事不是传闻/);
-  assert.doesNotMatch(panel(ready, "motive"), /林华灿被处理的动机|林华灿危险的地方/);
+test("chain conclusions need their named sources even when every other clue is collected", () => {
+  const allIds = Object.keys(renderGame().evidence);
+  const cases = [
+    { id: "flow", required: ["e01", "e07", "e14"], text: /离校流程异常|部门确认早于本人提交/ },
+    { id: "interest", required: ["e18", "e21"], text: /顾天泽的加分与候选资格|顾天泽排名随即上移/ },
+    { id: "motive", required: ["e10", "e13", "e21"], text: /林华灿被处理的可能动机|推动他离校可能与此有关/ }
+  ];
+  for (const item of cases) {
+    for (const missing of item.required) {
+      const html = renderGame({ evidence: allIds.filter((id) => id !== missing) }).dock;
+      assert.doesNotMatch(conclusion(html, item.id), item.text, `${item.id} leaked without ${missing}`);
+      assert.match(conclusion(html, item.id), /关联尚待核验/);
+    }
+    const ready = renderGame({ evidence: item.required }).dock;
+    assert.match(conclusion(ready, item.id), item.text);
+    const reverse = renderGame({ evidence: [...item.required].reverse() }).dock;
+    assert.equal(panel(ready, item.id), panel(reverse, item.id));
+  }
+});
+
+test("old evidence counts no longer unlock unsupported conclusions", () => {
+  for (const [id, evidence] of [
+    ["flow", ["e03", "e06", "e13"]],
+    ["b4", ["e08", "e09", "e11"]],
+    ["interest", ["e18", "e19", "e20"]],
+    ["motive", ["e08", "e10", "e11", "e13"]]
+  ]) {
+    const text = conclusion(renderGame({ evidence }).dock, id);
+    assert.match(text, /关联尚待核验/);
+    assert.doesNotMatch(text, /离校流程异常|孟清与 B4 记录|顾天泽的加分与候选资格|林华灿被处理的可能动机/);
+  }
+});
+
+test("B4 summaries progress from the volunteer role to source records without losing either", () => {
+  for (const evidence of [[], ["e09"], ["e15"], ["e17"], ["e15", "e17"]]) {
+    const text = conclusion(renderGame({ evidence }).dock, "b4");
+    assert.match(text, /关联尚待核验/);
+    assert.doesNotMatch(text, /孟清|调阅|监控|救援/);
+  }
+  for (const evidence of [["e09", "e15"], ["e15", "e09"]]) {
+    const text = conclusion(renderGame({ evidence }).dock, "b4");
+    assert.match(text, /参与档案整理.*实际调阅过顾天泽/);
+    assert.doesNotMatch(text, /监控离线|救援联络/);
+  }
+  for (const evidence of [["e09", "e17"], ["e17", "e09"]]) {
+    const text = conclusion(renderGame({ evidence }).dock, "b4");
+    assert.match(text, /她的批注.*监控离线和救援联络记录/);
+    assert.doesNotMatch(text, /参与档案整理/);
+  }
+  const complete = panel(renderGame({ evidence: ["e15", "e09", "e17"] }).dock, "b4");
+  for (const evidence of [["e09", "e17", "e15"], ["e17", "e15", "e09"]]) {
+    const text = panel(renderGame({ evidence }).dock, "b4");
+    assert.equal(text, complete);
+    assert.match(conclusion(text, "b4"), /参与档案整理.*监控离线和救援联络记录/);
+  }
+});
+
+test("procurement supplement needs both sources and does not expose Gu's conclusion", () => {
+  for (const evidence of [[], ["e19"], ["e20"], ["e18", "e21"]]) {
+    const text = conclusion(renderGame({ evidence }).dock, "interest");
+    assert.doesNotMatch(text, /采购文件显示平台接入|会议纪要要求先处理/);
+  }
+  for (const evidence of [["e19", "e20"], ["e20", "e19"]]) {
+    const text = conclusion(renderGame({ evidence }).dock, "interest");
+    assert.match(text, /采购文件显示平台接入.*先处理学生状态，再刷新候选名单/);
+    assert.doesNotMatch(text, /顾天泽|林华灿|孟清/);
+  }
+  const text = conclusion(renderGame({ evidence: ["e18", "e19", "e20", "e21"] }).dock, "interest");
+  assert.match(text, /顾天泽排名随即上移/);
+  assert.match(text, /采购文件显示平台接入/);
+});
+
+test("evidence 08 gains the camera finding only after both sources and explicit comparison", () => {
+  const line = /B4 处置附件记载，摄像头于 23:19 离线/;
+  for (const [evidence, b4TimelineCompared] of [
+    [["e08"], false], [["e08"], true], [["e17"], true], [["e08", "e17"], false]
+  ]) {
+    const html = renderGame({ evidence, b4TimelineCompared }).dock;
+    assert.doesNotMatch(html, line);
+  }
+  const ready = renderGame({ evidence: ["e08", "e17"], b4TimelineCompared: true }).dock;
+  assert.match(ready, line);
+  assert.match(ready, /持卡人身份及设备离线原因尚不能确定/);
+  assert.equal((ready.match(/evidence_08_/g) || []).length, 2);
+  const reverse = renderGame({ evidence: ["e17", "e08"], b4TimelineCompared: true }).dock;
+  assert.equal(ready, reverse);
 });
 
 test("summary keeps clues and messages accessible without revealing the full story early", () => {
