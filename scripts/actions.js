@@ -529,7 +529,7 @@
           state.reviewError = "复核退回：B4 与利益链材料不能单独证明本人自愿离校流程无效。可改走 B4 与利益链补正归档。";
           return;
         }
-        state.reviewError = "复核退回：现有流程材料还不足以证明本人确认。";
+        state.reviewError = "复核退回：现有材料不足，请补充证据。";
         return;
       }
       if (state.studentStatusRestored) {
