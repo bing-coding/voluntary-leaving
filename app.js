@@ -26,6 +26,7 @@
   let state = State.loadState({ evidenceMap: EVIDENCE });
   let portalAutocompleteRun = 0;
   const app = document.getElementById("app");
+  const dialogFocus = window.VoluntaryLeaveDialogs.createManager(app);
 
   function saveState() {
     State.saveState(state);
@@ -146,7 +147,9 @@
         if (state.recentEvidenceId === id) {
           state.recentEvidenceId = "";
           saveState();
-          render();
+          // Expiring feedback must not replace inputs, focused controls or text selections.
+          app.querySelectorAll(".evidence-item.new, .mobile-evidence-fab.new").forEach((element) => element.classList.remove("new"));
+          app.querySelectorAll(".story-chain-new").forEach((element) => element.remove());
         }
       }, 1600);
     }
@@ -180,7 +183,11 @@
     window.setTimeout(() => {
       state.toasts = state.toasts.filter((toastItem) => toastItem.id !== item.id);
       saveState();
-      render();
+      app.querySelectorAll("[data-toast-id]").forEach((element) => {
+        if (element.dataset.toastId === item.id) element.remove();
+      });
+      const container = app.querySelector(".toast-wrap");
+      if (container && !container.children.length) container.remove();
     }, duration);
   }
 
@@ -278,23 +285,25 @@
   }
 
   function render() {
+    const dialogSnapshot = dialogFocus.capture();
     if (state.ending) {
       app.innerHTML = renderEnding();
       bind();
+      dialogFocus.restore(dialogSnapshot);
       return;
     }
     if (!state.guideSeen) {
       app.innerHTML = renderGuide();
       bind();
+      dialogFocus.restore(dialogSnapshot);
       return;
     }
     if (!state.loggedIn) {
       app.innerHTML = renderLogin();
       bind();
+      dialogFocus.restore(dialogSnapshot);
       return;
     }
-    const previousPdfDialog = app.querySelector("[data-modal-panel='pdf-properties']");
-    const pdfFocusIndex = previousPdfDialog ? [...previousPdfDialog.querySelectorAll("button")].indexOf(document.activeElement) : -1;
     // Keep reading positions when transient feedback rebuilds the shell.
     const scrollPositions = [".evidence-dock > .story-chains", ".evidence-dock .clue-term-list", ".public-icons-scroll"].map((selector) => {
       const element = app.querySelector(selector);
@@ -309,13 +318,7 @@
         element.scrollLeft = left;
       }
     });
-    const pdfDialog = app.querySelector("[data-modal-panel='pdf-properties']");
-    if (pdfDialog) {
-      const focusTarget = pdfDialog.querySelectorAll("button")[Math.max(0, pdfFocusIndex)] || pdfDialog.querySelector("button");
-      focusTarget?.focus({ preventScroll: true });
-    } else if (previousPdfDialog) {
-      app.querySelector('[data-action="pdf-meta"]')?.focus({ preventScroll: true });
-    }
+    dialogFocus.restore(dialogSnapshot);
   }
 
   function renderGuide() {
@@ -396,7 +399,7 @@
   function renderShell() {
     const locked = isInteractionLocked();
     return h`
-      <div class="app-shell ${locked ? "is-locked" : ""} ${state.mobileNavOpen || state.mobileEvidenceOpen ? "mobile-panel-open" : ""}" ${state.pdfMetaVisible ? "inert" : ""}>
+      <div class="app-shell ${locked ? "is-locked" : ""} ${state.mobileNavOpen || state.mobileEvidenceOpen ? "mobile-panel-open" : ""}">
         <div class="utilitybar">
           <div>青川大学信息门户</div>
           <div>今日：2026-06-25　角色：学生　消息 <strong>0</strong>　退出</div>
@@ -618,7 +621,7 @@
 
   function renderToasts() {
     if (!state.toasts.length) return "";
-    return `<div class="toast-wrap" aria-live="polite">${state.toasts.map((item) => `<div class="toast">${escapeHtml(item.message)}</div>`).join("")}</div>`;
+    return `<div class="toast-wrap" aria-live="polite">${state.toasts.map((item) => `<div class="toast" data-toast-id="${escapeHtml(item.id)}">${escapeHtml(item.message)}</div>`).join("")}</div>`;
   }
 
   function createModalContext() {
@@ -1271,17 +1274,7 @@
   }
 
   function handleGlobalKeydown(event) {
-    const pdfDialog = app.querySelector("[data-modal-panel='pdf-properties']");
-    if (event.key === "Tab" && pdfDialog) {
-      const buttons = [...pdfDialog.querySelectorAll("button:not([disabled])")];
-      const first = buttons[0];
-      const last = buttons[buttons.length - 1];
-      if (!pdfDialog.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first)?.focus();
-      }
-      return;
-    }
+    if (dialogFocus.handleKeydown(event)) return;
     if (event.key !== "Escape") return;
     if (state.pdfMetaVisible) {
       event.preventDefault();
@@ -1439,12 +1432,14 @@
   function copyClueTerm(term) {
     const value = term || "";
     const markCopied = () => {
-      setState({ copiedClueTerm: value });
+      state.copiedClueTerm = value;
+      saveState();
+      updateClueCopyFeedback();
       window.setTimeout(() => {
         if (state.copiedClueTerm === value) {
           state.copiedClueTerm = "";
           saveState();
-          render();
+          updateClueCopyFeedback();
         }
       }, 1400);
     };
@@ -1457,6 +1452,16 @@
     }
     fallbackCopy(value);
     markCopied();
+  }
+
+  function updateClueCopyFeedback() {
+    app.querySelectorAll("[data-clue-term]").forEach((button) => {
+      button.classList.toggle("copied", button.dataset.clueTerm === state.copiedClueTerm);
+    });
+    const hint = app.querySelector(".clue-term-hint");
+    if (hint) hint.textContent = state.copiedClueTerm
+      ? `已复制：${state.copiedClueTerm}`
+      : "点击词条复制；点 + 填入门户检索框。";
   }
 
   function fallbackCopy(value) {

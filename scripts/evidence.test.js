@@ -13,9 +13,10 @@ function renderGame(saved = {}) {
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key)
   };
-  const app = { innerHTML: "", querySelector: () => null };
+  const app = { innerHTML: "", querySelector: () => null, querySelectorAll: () => [], contains: () => false, addEventListener() {} };
   const details = [];
   const document = {
+    defaultView: {},
     getElementById: (id) => id === "app" ? app : null,
     querySelectorAll(selector) {
       if (selector !== "[data-evidence-details]") return [];
@@ -31,6 +32,7 @@ function renderGame(saved = {}) {
       return details;
     }
   };
+  app.ownerDocument = document;
   const window = { sessionStorage: storage, localStorage: storage };
   const context = vm.createContext({ window, document, console });
   for (const filename of scripts.filter((filename) => filename !== "app.js")) {
