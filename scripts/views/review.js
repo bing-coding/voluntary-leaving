@@ -205,7 +205,7 @@
               <button data-action="audit-archive" ${collectedProfile.b4Ready && (has("e09") || has("e11")) ? "" : "disabled"}>提交 B4 与利益链补正</button>
               ${state.studentStatusRestored ? `<button class="primary" data-action="submit-true-ending" ${trueReady ? "" : "disabled"}>复学后补充调查材料</button>` : ""}
             </div>
-            ${state.studentStatusRestored && !trueReady ? `<p class="muted">真结局材料还不完整：需要恢复身份后的证据 20，并补齐 B4、顾天泽、孟清与利益链关键材料。</p>` : ""}
+            ${state.studentStatusRestored && !trueReady ? `<p class="muted"><span class="spoiler-hint">真结局材料还不完整：需要恢复身份后的证据 20，并补齐 B4、顾天泽、孟清与利益链关键材料。</span></p>` : ""}
             ${state.reviewError ? `<div class="review-error">${state.reviewError}</div>` : ""}
           </div>
         </div>

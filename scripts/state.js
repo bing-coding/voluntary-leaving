@@ -47,6 +47,7 @@
       time: 360,
       progress: 87,
       evidence: [],
+      evidenceDetailsOpen: {},
       unlocked: ["academic"],
       guideSeen: false,
       introSeen: false,

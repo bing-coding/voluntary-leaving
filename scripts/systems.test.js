@@ -77,3 +77,11 @@ test("card view marks B4 and hospital inspected times", () => {
   assert.match(html, /inspect-token marked/);
   assert.match(html, /evidence_cctv_b4_gate_v3/);
 });
+
+test("library print guidance is masked only after the B4 record is obtained", () => {
+  const hidden = SystemViews.renderLibrary(ctx());
+  assert.doesNotMatch(hidden, /spoiler-hint/);
+  const found = SystemViews.renderLibrary(ctx({ evidence: ["e09"] }));
+  assert.match(found, /<span class="spoiler-hint">打印残页只能确认调阅关系和同批目录。候选排名历史需到信息公开或统一检索中继续核验。<\/span>/);
+  assert.match(found, /<strong>顾天泽相关学生事务旧档<\/strong>/);
+});

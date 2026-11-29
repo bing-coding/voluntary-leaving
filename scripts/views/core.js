@@ -64,7 +64,7 @@
           <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-19 09:10</span><strong>心理风险材料已补充</strong></button>
           <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-19 09:17</span><strong>家长知情确认已上传</strong></button>
           <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-24 02:13</span><strong>学生本人提交申请</strong></button>
-        </div>${has("e01") ? `<div class="red-note">审核节点早于学生本人提交申请，流程时间线不成立。</div>` : `<p class="muted" style="margin-top:8px">点击任一办理时间或节点名称，核对流程顺序。</p>`}</div></div>
+        </div>${has("e01") ? `<div class="red-note">审核节点早于学生本人提交申请，流程时间线不成立。</div>` : `<p class="muted" style="margin-top:8px"><span class="spoiler-hint">点击任一办理时间或节点名称，核对流程顺序。</span></p>`}</div></div>
       </div>`;
   }
 
@@ -150,7 +150,7 @@
                 </div>
                 ${!state.studentStatusRestored ? `<div class="unlock-box">
                   <p>当前账号处于离校过渡期，仅能查看可公开内容。完整原表需要在籍学生的课程平台权限方可查看。</p>
-                  <p>若退学流程回转并恢复学生身份，可重新核验此页面。</p>
+                  <p><span class="spoiler-hint">若退学流程回转并恢复学生身份，可重新核验此页面。</span></p>
                   <p>权限恢复后，可重新核验原始反馈来源并进入心理中心复核。</p>
                 </div>` : ""}
                 ${state.studentStatusRestored && !has("e04") ? `<div class="notice" style="margin-top:10px">权限恢复后，完整页面显示它来自课程学习体验反馈，不是独立心理评估。继续点击任一“反馈结果”转换字段，即可写入证据并解锁心理中心。</div>` : ""}
@@ -182,7 +182,7 @@
         <div class="card-head">图书馆清退通知 <span class="tag">欠书清单</span></div>
         <div class="card-body">
           <p>《青川大学安全管理年鉴 2019-2022》 · 索书号：<button class="inspect-token ${inspected("library-callno") ? "marked" : ""}" data-action="library-callno">QCU-SEC-B4-0713</button> · 状态：未归还</p>
-          <p class="muted">公开馆藏无法直接打开该编号。可在统一检索中尝试组合地点、尾号和来源词。</p>
+          <p class="muted"><span class="spoiler-hint">公开馆藏无法直接打开该编号。可在统一检索中尝试组合地点、尾号和来源词。</span></p>
           <div class="actions"><button data-action="open-library">进入馆藏搜索</button></div>
         </div>
       </div>`;

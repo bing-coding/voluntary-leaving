@@ -59,3 +59,15 @@ test("manual evidence details can stay open after review chip changes", () => {
   const opened = ReviewView.renderReview(ctx({ reviewManualDetailsOpen: true }));
   assert.match(opened, /data-review-details="manual" open/);
 });
+
+test("true ending guidance stays conditional and masked without enabling submission", () => {
+  assert.doesNotMatch(ReviewView.renderReview(ctx()), /spoiler-hint/);
+  const restored = ReviewView.renderReview(ctx({ studentStatusRestored: true }));
+  assert.match(restored, /<span class="spoiler-hint">真结局材料还不完整：需要恢复身份后的证据 20，并补齐 B4、顾天泽、孟清与利益链关键材料。<\/span>/);
+  assert.match(restored, /data-action="submit-true-ending" disabled/);
+  const readyContext = ctx({ studentStatusRestored: true });
+  readyContext.isTrueEndingReady = () => true;
+  const ready = ReviewView.renderReview(readyContext);
+  assert.doesNotMatch(ready, /spoiler-hint/);
+  assert.doesNotMatch(ready, /data-action="submit-true-ending" disabled/);
+});

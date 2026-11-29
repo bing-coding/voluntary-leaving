@@ -139,3 +139,26 @@ test("resetStoredState preserves first-run guide flag", () => {
   assert.equal(state.introSeen, false);
   assert.equal(state.loggedIn, false);
 });
+
+test("legacy saves get closed evidence panels without changing collected clues", () => {
+  const storage = createStorage({
+    [State.STORAGE_KEY]: JSON.stringify({ evidence: ["e01", "e20"], studentStatusRestored: true })
+  });
+  const loaded = State.loadState({ storage, evidenceMap: { e01: true, e20: true } });
+  assert.deepEqual(loaded.evidenceDetailsOpen, {});
+  assert.deepEqual(loaded.evidence, ["e01", "e20"]);
+  assert.equal(loaded.studentStatusRestored, true);
+});
+
+test("evidence panel choices survive save and load while game reset closes them", () => {
+  const storage = createStorage();
+  State.saveState({
+    ...State.createInitialState(),
+    evidence: ["e01"],
+    evidenceDetailsOpen: { flow: true, b4: false, summary: true }
+  }, { storage });
+  const loaded = State.loadState({ storage, evidenceMap: { e01: true } });
+  assert.deepEqual(loaded.evidenceDetailsOpen, { flow: true, b4: false, summary: true });
+  assert.deepEqual(loaded.evidence, ["e01"]);
+  assert.deepEqual(State.resetStoredState({ storage }).evidenceDetailsOpen, {});
+});

@@ -67,3 +67,22 @@ test("public view marks recommendation cache ready after restored status and B4 
   assert.match(html, /核验推免候选名单历史记录/);
   assert.doesNotMatch(html, /需要先取得 B4 调阅来源/);
 });
+
+test("work summary masks its interpretation while keeping the source action readable", () => {
+  const html = PortalViews.renderWork(ctx());
+  assert.match(html, /<span class="spoiler-hint">几条普通生活记录被放在同一张表里，读起来就变成了“终止学业意愿”。<\/span>/);
+  assert.match(html, /data-action="work-profile">课程留言、拒填量表、夜间出入与论坛发帖<\/button>/);
+});
+
+test("public page masks only clue sentences and retains recommendation access conditions", () => {
+  const restored = PortalViews.renderPublic(ctx({ studentStatusRestored: true }));
+  assert.match(restored, /公开附件包含采购结果、合作备案和项目会议纪要。<span class="spoiler-hint">需打开附件交叉核验。<\/span>/);
+  assert.match(restored, /公开页只显示最终名单，不显示候选名单历史版本。<span class="spoiler-hint">需要先取得 B4 调阅来源。<\/span>/);
+  assert.equal((restored.match(/class="spoiler-hint"/g) || []).length, 2);
+  const beforeRestoration = PortalViews.renderPublic(ctx());
+  assert.equal((beforeRestoration.match(/class="spoiler-hint"/g) || []).length, 1);
+  assert.doesNotMatch(beforeRestoration, /需要先取得 B4 调阅来源/);
+  const ready = PortalViews.renderPublic(ctx({ studentStatusRestored: true, evidence: ["e09"] }));
+  assert.equal((ready.match(/class="spoiler-hint"/g) || []).length, 1);
+  assert.match(ready, /data-action="search-recommend-cache"/);
+});

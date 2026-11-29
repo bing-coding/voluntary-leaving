@@ -238,7 +238,7 @@
                 <strong>试点二期需接入教务、学工、心理与家长端状态字段；上线前保留来源端口与生成时间。</strong>
               </button>
             </div>
-            <p class="muted" style="margin-top:10px">请依次标记这 3 个公开字段，让供应商、合作备案与会议纪要互相印证。</p>
+            <p class="muted" style="margin-top:10px"><span class="spoiler-hint">请依次标记这 3 个公开字段，让供应商、合作备案与会议纪要互相印证。</span></p>
             <div class="actions" style="justify-content:flex-end">
               <button data-action="public-chain-evidence" ${selectedCount >= 3 || has("e19") ? "" : "disabled"}>${has("e19") ? "重新查看核验记录" : `形成核验记录 ${selectedCount}/3`}</button>
             </div>
@@ -432,7 +432,7 @@
             <p>学籍状态已恢复为在籍，离校过渡期权限调整已撤回。</p>
             <p>部分此前显示“无权限查看”的材料，已允许以学生身份重新核验。</p>
             <div class="notice-attachment">新增可核验范围：图书馆封闭馆藏附件、学工完整流转记录、信息公开会议纪要 OCR。</div>
-            <div class="archive-result" style="margin-top:10px">
+            <div class="archive-result restore-next-steps" style="margin-top:10px">
               <div>下一步 1：回到材料归档，重新核验心理转介单的课程反馈来源，以解锁心理中心。</div>
               <div>下一步 2：回到图书馆，记录 B4 附件目录。</div>
               <div>下一步 3：进入信息公开，查看完整 OCR 与推免候选名单历史记录。</div>

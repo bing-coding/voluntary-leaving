@@ -79,3 +79,29 @@ test("archive view shows output after evidence 14", () => {
   assert.match(html, /AUDIT-QCU-2026-0713/);
   assert.match(html, /转入终审复核/);
 });
+
+test("flow guidance is masked only while its evidence is missing", () => {
+  const before = CoreViews.renderAcademic(ctx());
+  assert.match(before, /<span class="spoiler-hint">点击任一办理时间或节点名称，核对流程顺序。<\/span>/);
+  assert.match(before, /data-action="flow-early-node"/);
+  const after = CoreViews.renderAcademic(ctx({ evidence: ["e01"] }));
+  assert.doesNotMatch(after, /spoiler-hint/);
+  assert.match(after, /审核节点早于学生本人提交申请/);
+});
+
+test("psych source masks the restore hint but keeps the permission notice readable", () => {
+  const html = CoreViews.renderMaterials(ctx({ materialTab: "psychDoc", inspectedFields: ["survey-source"] }));
+  assert.match(html, /<p>当前账号处于离校过渡期，仅能查看可公开内容/);
+  assert.match(html, /<span class="spoiler-hint">若退学流程回转并恢复学生身份，可重新核验此页面。<\/span>/);
+  assert.equal((html.match(/class="spoiler-hint"/g) || []).length, 1);
+  const restored = CoreViews.renderMaterials(ctx({ materialTab: "psychDoc", inspectedFields: ["survey-source"], studentStatusRestored: true }));
+  assert.doesNotMatch(restored, /spoiler-hint/);
+  assert.match(restored, /data-action="survey-map"/);
+});
+
+test("library clearance masks search guidance without hiding the call number or search entry", () => {
+  const html = CoreViews.renderMaterials(ctx({ materialTab: "libraryDoc" }));
+  assert.match(html, /<span class="spoiler-hint">公开馆藏无法直接打开该编号。可在统一检索中尝试组合地点、尾号和来源词。<\/span>/);
+  assert.match(html, /data-action="library-callno">QCU-SEC-B4-0713<\/button>/);
+  assert.match(html, /data-action="open-library">进入馆藏搜索<\/button>/);
+});

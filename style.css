@@ -1371,6 +1371,28 @@ textarea {
   font-weight: 800;
 }
 
+.archive-result.restore-next-steps {
+  color: #657487;
+}
+
+.spoiler-hint {
+  color: #171717;
+  background-color: #171717;
+  border-radius: 2px;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  text-shadow: none;
+}
+
+.spoiler-hint::selection {
+  color: #fff;
+  background-color: #171717;
+  text-shadow: none;
+}
+
 .archive-result.affairs-record {
   padding: 0;
   font-family: inherit;
@@ -3474,6 +3496,78 @@ textarea {
   color: #123c63;
 }
 
+.evidence-dock > .story-chains {
+  margin: 0;
+  border: 0;
+  min-height: 0;
+  max-height: calc(100dvh - 220px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.story-chain > summary,
+.case-summary > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.story-chain > summary::-webkit-details-marker,
+.case-summary > summary::-webkit-details-marker {
+  display: none;
+}
+
+.story-chain > summary::before,
+.case-summary > summary::before {
+  content: "›";
+  font-size: 20px;
+  color: #536577;
+}
+
+.story-chain[open] > summary::before,
+.case-summary[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.story-chain > summary:focus-visible,
+.case-summary > summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.story-chain > summary strong,
+.case-summary > summary strong {
+  flex: 1;
+  font-size: 13px;
+}
+
+.story-chain > summary > span,
+.case-summary > summary > span {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.story-chain-new {
+  color: var(--danger);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.story-chain-evidence {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.case-summary .clue-terms,
+.case-summary .message-log {
+  margin: 12px 0 0;
+}
+
 .message-log-list {
   display: grid;
   gap: 6px;
@@ -4100,7 +4194,7 @@ textarea {
     height: min(78dvh, 720px);
     max-height: calc(100dvh - 72px);
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
     border-radius: 12px 12px 0 0;
     transform: translateY(104%);
@@ -4114,6 +4208,10 @@ textarea {
     transform: translateY(0);
     pointer-events: auto;
     visibility: visible;
+  }
+
+  .evidence-dock > .story-chains {
+    max-height: none;
   }
 
   .mobile-dock-close {

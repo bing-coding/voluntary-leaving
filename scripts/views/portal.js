@@ -74,7 +74,7 @@
               <div>
                 <span>学生画像摘要</span>
                 <h3><button class="inspect-token ${inspected("life-fragments") ? "marked" : ""}" data-action="work-profile">课程留言、拒填量表、夜间出入与论坛发帖</button></h3>
-                <p>几条普通生活记录被放在同一张表里，读起来就变成了“终止学业意愿”。</p>
+                <p><span class="spoiler-hint">几条普通生活记录被放在同一张表里，读起来就变成了“终止学业意愿”。</span></p>
               </div>
             </article>
             ${inspected("life-fragments") ? `<div class="archive-result" style="margin-top:10px">
@@ -151,7 +151,7 @@
     const recommendCacheHint = recommendCacheReady
       ? "已具备在籍权限和 B4 调阅来源，可核验候选池缓存版本。"
       : state.studentStatusRestored
-        ? "公开页只显示最终名单，不显示候选名单历史版本。需要先取得 B4 调阅来源。"
+        ? `公开页只显示最终名单，不显示候选名单历史版本。<span class="spoiler-hint">需要先取得 B4 调阅来源。</span>`
         : "当前账号仍处于离校过渡期，只能看到最终名单。候选池缓存需恢复在籍权限后核验。";
     return h`
       ${header("信息公开", "采购公示、会议纪要、推免政策与公开事项查询。", `<span class="tag">OPEN-INFO</span>`)}
@@ -176,7 +176,7 @@
               <div>
                 <span>06-21 / 采购公示</span>
                 <h3><button class="inspect-token ${has("e19") ? "marked" : ""}" data-action="public-chain">学生事务数字化管理试点二期采购公示</button></h3>
-                <p>公开附件包含采购结果、合作备案和项目会议纪要。需打开附件交叉核验。</p>
+                <p>公开附件包含采购结果、合作备案和项目会议纪要。<span class="spoiler-hint">需打开附件交叉核验。</span></p>
               </div>
             </article>
             ${has("e19") ? `<div class="notice" style="margin-top:12px">公开附件关系已核验，可在本地取证夹查看证据 19。</div>` : ""}

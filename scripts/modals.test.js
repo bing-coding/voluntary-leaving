@@ -104,3 +104,19 @@ test("voluntary confirmation modal blocks accidental ending", () => {
   assert.match(html, /data-action="cancel-voluntary"/);
   assert.match(html, /data-action="confirm-voluntary"/);
 });
+
+test("public attachment masks guidance without changing the three-field evidence gate", () => {
+  const html = Modals.renderPublicChainModal(ctx({ publicChainModal: true, publicChainFields: [] }));
+  assert.match(html, /<span class="spoiler-hint">请依次标记这 3 个公开字段，让供应商、合作备案与会议纪要互相印证。<\/span>/);
+  assert.match(html, /public-chain-evidence" disabled/);
+  assert.equal((html.match(/class="spoiler-hint"/g) || []).length, 1);
+});
+
+test("restoration receipt softens only its three next steps", () => {
+  const html = Modals.renderRestoreNoticeModal(ctx({ restoreNoticePopup: true }));
+  const steps = html.match(/<div class="archive-result restore-next-steps"[^>]*>([\s\S]*?)<\/div>\s*<div class="actions"/);
+  assert.ok(steps);
+  assert.equal((steps[1].match(/下一步 [123]：/g) || []).length, 3);
+  assert.doesNotMatch(steps[1], /撤销申请已接收|学籍状态已恢复|继续调查/);
+  assert.doesNotMatch(Modals.renderAffairsEvidenceModal(ctx({ affairsModal: "xzy" })), /restore-next-steps/);
+});

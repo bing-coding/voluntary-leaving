@@ -62,7 +62,7 @@
                 <div><span>调阅对象</span><strong>顾天泽相关学生事务旧档</strong></div>
                 <div><span>同批目录</span><strong>处分撤回记录、成绩补录单、保研资格复核表、综合测评加分附件</strong></div>
                 <div><span>经办审核</span><strong>周启明</strong></div>
-                <p>打印残页只能确认调阅关系和同批目录。候选排名历史需到信息公开或统一检索中继续核验。</p>
+                <p><span class="spoiler-hint">打印残页只能确认调阅关系和同批目录。候选排名历史需到信息公开或统一检索中继续核验。</span></p>
               </div>` : inspected("library-hit") ? "" : `<p class="muted">公开馆藏无结果。</p>`}
               ${state.studentStatusRestored ? `<div class="restored-material">
                 <strong>复学后可见：B4 处置附件目录</strong>
