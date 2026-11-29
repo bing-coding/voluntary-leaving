@@ -162,3 +162,44 @@ test("evidence panel choices survive save and load while game reset closes them"
   assert.deepEqual(loaded.evidence, ["e01"]);
   assert.deepEqual(State.resetStoredState({ storage }).evidenceDetailsOpen, {});
 });
+
+test("saved Gu notice survives reload but its comparison dialog does not", () => {
+  const storage = createStorage();
+  const state = {
+    ...State.createInitialState(),
+    guNoticeSaved: true,
+    guTimelineModal: true,
+    guComparisonVisible: true,
+    evidence: ["e09"]
+  };
+  State.saveState(state, { storage });
+  const saved = JSON.parse(storage.getItem(State.STORAGE_KEY));
+  assert.equal(saved.guNoticeSaved, true);
+  assert.equal(Object.hasOwn(saved, "guComparisonVisible"), false);
+  const loaded = State.loadState({ storage, evidenceMap: { e09: true, e18: true } });
+  assert.equal(loaded.guNoticeSaved, true);
+  assert.equal(loaded.guTimelineModal, false);
+  assert.equal(loaded.guComparisonVisible, false);
+  assert.deepEqual(loaded.evidence, ["e09"]);
+  const reset = State.resetStoredState({ storage });
+  assert.equal(reset.guNoticeSaved, false);
+  assert.equal(reset.guComparisonVisible, false);
+  assert.deepEqual(reset.evidence, []);
+});
+
+test("legacy Gu evidence remains collected without treating a viewed notice as saved", () => {
+  const collectedStorage = createStorage({
+    [State.STORAGE_KEY]: JSON.stringify({ guTimelineVisible: true, evidence: ["e18"] })
+  });
+  const collected = State.loadState({ storage: collectedStorage, evidenceMap: { e09: true, e18: true } });
+  assert.deepEqual(collected.evidence, ["e18"]);
+  assert.equal(collected.guNoticeSaved, true);
+  assert.equal(collected.guComparisonVisible, false);
+
+  const viewedStorage = createStorage({
+    [State.STORAGE_KEY]: JSON.stringify({ guTimelineVisible: true, evidence: ["e09"] })
+  });
+  const viewed = State.loadState({ storage: viewedStorage, evidenceMap: { e09: true, e18: true } });
+  assert.equal(viewed.guNoticeSaved, false);
+  assert.deepEqual(viewed.evidence, ["e09"]);
+});

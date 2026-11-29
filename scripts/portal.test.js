@@ -48,10 +48,21 @@ test("work view shows risk logs and flow shortcut", () => {
   assert.match(html, /进入学工系统核验/);
 });
 
-test("life view shows Gu timeline evidence state", () => {
-  const html = PortalViews.renderLife(ctx({ evidence: ["e18"], guTimelineVisible: true }));
+test("life view shows recorded Gu association without the old timeline conclusion", () => {
+  const html = PortalViews.renderLife(ctx({ evidence: ["e09", "e18"], guTimelineVisible: true, guNoticeSaved: true }));
   assert.match(html, /顾天泽同学获信息化实践贡献专项加分/);
-  assert.match(html, /新闻附件已核验/);
+  assert.match(html, /证据 18/);
+  assert.doesNotMatch(html, /公示紧跟在|结合新闻发布时间和候选资格节点核验/);
+});
+
+test("life view offers the Gu comparison when the notice is collected after B4", () => {
+  const ready = PortalViews.renderLife(ctx({ evidence: ["e09"], guNoticeSaved: true }));
+  assert.match(ready, /data-action="gu-compare"/);
+  for (const state of [{}, { evidence: ["e09"] }, { guNoticeSaved: true }]) {
+    const html = PortalViews.renderLife(ctx(state));
+    assert.doesNotMatch(html, /data-action="gu-compare"/);
+    assert.doesNotMatch(html, /公示紧跟在|处分撤回|成绩补录/);
+  }
 });
 
 test("public view shows restored OCR entry and candidate cache", () => {

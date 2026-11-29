@@ -60,10 +60,11 @@
                 <div>B4 档案室调阅登记 · 图书馆清退打印预览残页</div>
                 <div><span>调阅人</span><strong>孟清</strong></div>
                 <div><span>调阅对象</span><strong>顾天泽相关学生事务旧档</strong></div>
-                <div><span>同批目录</span><strong>处分撤回记录、成绩补录单、保研资格复核表、综合测评加分附件</strong></div>
+                <div><span>同批目录</span><strong>处分撤回记录、成绩补录单、保研资格复核表、信息化实践贡献专项加分名单</strong></div>
                 <div><span>经办审核</span><strong>周启明</strong></div>
                 <p><span class="spoiler-hint">打印残页只能确认调阅关系和同批目录。候选排名历史需到信息公开或统一检索中继续核验。</span></p>
-              </div>` : inspected("library-hit") ? "" : `<p class="muted">公开馆藏无结果。</p>`}
+              </div>
+              ${state.guNoticeSaved ? `<div class="actions"><button data-action="gu-compare">${has("e18") ? "查看材料对照" : "对照两份材料"}</button></div>` : ""}` : inspected("library-hit") ? "" : `<p class="muted">公开馆藏无结果。</p>`}
               ${state.studentStatusRestored ? `<div class="restored-material">
                 <strong>复学后可见：B4 处置附件目录</strong>
                 <p>学生身份恢复后，封闭馆藏详情页不再直接拒绝访问。</p>

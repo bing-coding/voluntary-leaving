@@ -50,7 +50,7 @@
     if (action === "open-flow-modal") return setState({ workOrderFlowModal: true }) || true;
     if (action === "close-flow-modal") return setState({ workOrderFlowModal: false }) || true;
     if (action === "close-public-chain") return setState({ publicChainModal: false }) || true;
-    if (action === "close-gu-timeline") return setState({ guTimelineModal: false }) || true;
+    if (action === "close-gu-timeline") return setState({ guTimelineModal: false, guComparisonVisible: false }) || true;
     if (action === "close-library-egg") return setState({ libraryEgg: "" }) || true;
     if (action === "close-forum-thread") return setState({ forumThread: "" }) || true;
     if (action === "close-forum-pm") return setState({ forumPmPopup: false }) || true;
@@ -145,19 +145,27 @@
     if (action === "gu-news") return act(() => {
       state.guTimelineVisible = true;
       state.guTimelineModal = true;
+      state.guComparisonVisible = false;
       inspectField("gu-news");
       addRiskLog("学生浏览顾天泽荣誉新闻附件。");
       unlock("forum");
       unlock("library");
     }, 2) || true;
-    if (action === "gu-timeline-node") return act(() => {
-      state.guTimelineVisible = true;
+    if (action === "gu-save-notice") return act(() => {
+      if (state.guNoticeSaved) return;
+      state.guNoticeSaved = true;
+      toast(has("e09") ? "公示已保存，可与 B4 调阅记录对照。" : "已保存，可在取得相关材料后对照。");
+      addRiskLog("学生保存顾天泽专项加分公示。");
+    }, 2) || true;
+    if (action === "gu-compare") return act(() => {
+      if (!state.guNoticeSaved || !has("e09")) return;
       state.guTimelineModal = true;
+      state.guComparisonVisible = true;
+    }, 0) || true;
+    if (action === "gu-record-association") return act(() => {
+      if (!state.guNoticeSaved || !has("e09") || !state.guTimelineModal || !state.guComparisonVisible || has("e18")) return;
       addEvidence("e18");
-      inspectField("gu-news");
-      addRiskLog("学生核验顾天泽荣誉新闻与推免节点时间线。");
-      unlock("forum");
-      unlock("library");
+      addRiskLog("学生对照专项加分公示与 B4 调阅目录，记录同名附件关联。");
     }, 4) || true;
     if (action.startsWith("public-chain-field-")) return act(() => {
       const field = action.replace("public-chain-field-", "");

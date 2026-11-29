@@ -11,6 +11,7 @@
     workOrderFlowModal: false,
     publicChainModal: false,
     guTimelineModal: false,
+    guComparisonVisible: false,
     libraryEgg: "",
     forumThread: "",
     forumPmPopup: false,
@@ -68,6 +69,7 @@
       flowPreviewVisible: false,
       publicChainModal: false,
       guTimelineModal: false,
+      guComparisonVisible: false,
       libraryEgg: "",
       forumThread: "",
       forumPmUnlocked: false,
@@ -86,6 +88,7 @@
       identityGlitch: false,
       accessDeniedGlitch: false,
       guTimelineVisible: false,
+      guNoticeSaved: false,
       publicChainVisible: false,
       publicChainFields: [],
       archiveFields: [],
@@ -148,6 +151,8 @@
         loaded.introVersion = INTRO_VERSION;
       }
       loaded.evidence = Array.isArray(loaded.evidence) ? loaded.evidence.filter((id) => evidenceMap[id]) : [];
+      // Keep previously collected news evidence when upgrading an existing session.
+      loaded.guNoticeSaved = loaded.guNoticeSaved === true || loaded.evidence.includes("e18");
       loaded.messageLog = Array.isArray(loaded.messageLog) ? loaded.messageLog.slice(-8) : [];
       if (!loaded.selectedUnit) loaded.selectedUnit = "多部门材料互相引用";
       if (!loaded.reviewSelectionMode) loaded.reviewSelectionMode = "flow";

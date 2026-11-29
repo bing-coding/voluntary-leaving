@@ -39,6 +39,16 @@ test("library view shows B4 record after evidence is collected", () => {
   assert.match(html, /env_library_archive_room_v3/);
 });
 
+test("B4 record names the public attachment and offers comparison after a saved notice", () => {
+  const html = SystemViews.renderLibrary(ctx({ evidence: ["e09"], guNoticeSaved: true }));
+  assert.match(html, /信息化实践贡献专项加分名单/);
+  assert.match(html, /data-action="gu-compare"/);
+  assert.doesNotMatch(html, /data-action="gu-record-association"/);
+  for (const state of [{}, { evidence: ["e09"] }, { guNoticeSaved: true }]) {
+    assert.doesNotMatch(SystemViews.renderLibrary(ctx(state)), /data-action="gu-compare"/);
+  }
+});
+
 test("library view shows restored B4 attachments after status restoration", () => {
   const html = SystemViews.renderLibrary(ctx({ studentStatusRestored: true }));
   assert.match(html, /B4 处置附件目录/);

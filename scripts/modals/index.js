@@ -251,27 +251,54 @@
   function renderGuTimelineModal(ctx) {
     const { state, h, has } = ctx;
     if (!state.guTimelineModal) return "";
+    const canCompare = state.guNoticeSaved && has("e09");
+    const comparing = canCompare && state.guComparisonVisible;
     return h`
       <div class="notice-modal-backdrop" data-action="close-gu-timeline-backdrop">
-        <section class="notice-modal" role="dialog" aria-modal="true" aria-label="新闻附件" data-modal-panel="gu-timeline">
+        <section class="notice-modal" role="dialog" aria-modal="true" aria-label="${comparing ? "本地材料对照" : "新闻附件"}" data-modal-panel="gu-timeline">
           <div class="notice-modal-head">
-            <span>校园生活 / 新闻附件</span>
-            <button data-action="close-gu-timeline" data-close-control="gu-timeline" aria-label="关闭新闻附件">×</button>
+            <span>${comparing ? "本地取证 / 材料对照" : "校园生活 / 新闻附件"}</span>
+            <button data-action="close-gu-timeline" data-close-control="gu-timeline" aria-label="${comparing ? "关闭材料对照" : "关闭新闻附件"}">×</button>
           </div>
           <div class="notice-modal-body">
-            <h2>信息化实践贡献专项加分公示</h2>
-            <div class="notice-meta">发布批次：2026 春季学院风采　附件：加分名单最终版</div>
-            <div class="archive-result">
-              <div>06-14：处分预警页面撤回，公开栏不再显示顾天泽姓名。</div>
-              <div>06-18：成绩补录单进入复核，附件状态为待确认。</div>
-              <div>06-19：推免候选资格复核完成，候选池刷新。</div>
-              <div>06-20：信息化实践贡献专项加分公示发布，附件为加分名单最终版。</div>
+            ${comparing ? `
+            <h2>两份材料对照</h2>
+            <div class="gu-comparison-grid">
+              <section class="gu-comparison-source">
+                <h3>校园生活 · 已保存公示</h3>
+                <p>公示日期：2026 年 6 月 20 日</p>
+                <p>姓名：顾天泽</p>
+                <p>认定结果：信息化实践贡献专项加分</p>
+                <p>附件：<mark>信息化实践贡献专项加分名单</mark>（最终版）</p>
+              </section>
+              <section class="gu-comparison-source">
+                <h3>B4 档案室 · 调阅登记</h3>
+                <p>调阅人：孟清</p>
+                <p>调阅对象：顾天泽相关学生事务旧档</p>
+                <p>同批目录：处分撤回记录、成绩补录单、保研资格复核表、<mark>信息化实践贡献专项加分名单</mark></p>
+              </section>
             </div>
-            <p class="muted" style="margin-top:10px">附件发布时间将与前序撤回、补录、复核记录一并留存。</p>
             <div class="actions" style="justify-content:flex-end">
-              <button class="${has("e18") ? "" : "primary"}" data-action="gu-timeline-node">${has("e18") ? "重新查看发布节点" : "标记发布节点"}</button>
+              <button class="primary" data-action="gu-record-association" ${has("e18") ? "disabled" : ""}>${has("e18") ? "关联已记录" : "记录关联"}</button>
             </div>
-            ${has("e18") ? `<div class="evidence-note">已写入本地取证夹：证据 18 · 顾天泽公开荣誉与异常节点重叠</div>` : ""}
+            ` : `
+            <h2>信息化实践贡献专项加分公示</h2>
+            <div class="notice-meta">发布日期：2026 年 6 月 20 日</div>
+            <p>现将学生事务信息化实践项目专项加分认定结果予以公示。</p>
+            <div class="archive-result gu-notice-record">
+              <div>姓名：顾天泽</div>
+              <div>参与项目：学生事务数据治理演示</div>
+              <div>认定结果：给予信息化实践贡献专项加分</div>
+              <div>附件：信息化实践贡献专项加分名单（最终版）</div>
+            </div>
+            <p style="text-align:right">信管学院<br />2026 年 6 月 20 日</p>
+            <div class="actions" style="justify-content:flex-end">
+              <button class="${state.guNoticeSaved ? "" : "primary"}" data-action="gu-save-notice" ${state.guNoticeSaved ? "disabled" : ""}>${state.guNoticeSaved ? "公示已保存" : "保存公示"}</button>
+              ${canCompare ? `<button class="primary" data-action="gu-compare">${has("e18") ? "查看材料对照" : "对照两份材料"}</button>` : ""}
+            </div>
+            ${state.guNoticeSaved && !canCompare && !has("e18") ? `<div class="evidence-note">已保存，可在取得相关材料后对照。</div>` : ""}
+            `}
+            ${has("e18") ? `<div class="evidence-note">已写入本地取证夹：证据 18 · 顾天泽加分材料与争议旧档关联</div>` : ""}
           </div>
         </section>
       </div>`;

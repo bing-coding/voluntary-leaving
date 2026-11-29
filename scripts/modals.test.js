@@ -37,6 +37,8 @@ function ctx(state, overrides = {}) {
       publicChainModal: false,
       publicChainFields: [],
       guTimelineModal: false,
+      guNoticeSaved: false,
+      guComparisonVisible: false,
       introSeen: true,
       loggedIn: true,
       libraryEgg: "",
@@ -119,4 +121,55 @@ test("restoration receipt softens only its three next steps", () => {
   assert.equal((steps[1].match(/下一步 [123]：/g) || []).length, 3);
   assert.doesNotMatch(steps[1], /撤销申请已接收|学籍状态已恢复|继续调查/);
   assert.doesNotMatch(Modals.renderAffairsEvidenceModal(ctx({ affairsModal: "xzy" })), /restore-next-steps/);
+});
+
+test("Gu public notice contains public facts without an unexplained investigation timeline", () => {
+  const html = Modals.renderGuTimelineModal(ctx({ guTimelineModal: true }));
+  assert.match(html, /信息化实践贡献专项加分公示/);
+  assert.match(html, /顾天泽/);
+  assert.match(html, /学生事务数据治理演示/);
+  assert.match(html, /信息化实践贡献专项加分名单/);
+  assert.match(html, /data-action="gu-save-notice"/);
+  assert.doesNotMatch(html, /处分|成绩补录|推免候选资格复核|06-14|06-18|06-19|与前序|gu-timeline-node/);
+  assert.doesNotMatch(html, /data-action="gu-record-association"|data-action="gu-compare"/);
+});
+
+test("Gu comparison is offered only when the notice is saved and B4 record is collected", () => {
+  for (const saved of [false, true]) {
+    for (const b4 of [false, true]) {
+      const html = Modals.renderGuTimelineModal(ctx({ guTimelineModal: true, guNoticeSaved: saved }, {
+        has: (id) => id === "e09" && b4
+      }));
+      assert.equal(html.includes('data-action="gu-compare"'), saved && b4);
+      assert.doesNotMatch(html, /data-action="gu-record-association"/);
+    }
+  }
+});
+
+test("Gu comparison shows both source records before offering to record the association", () => {
+  const html = Modals.renderGuTimelineModal(ctx({
+    guTimelineModal: true,
+    guNoticeSaved: true,
+    guComparisonVisible: true
+  }, { has: (id) => id === "e09" }));
+  assert.match(html, /信息化实践贡献专项加分名单/);
+  assert.match(html, /B4/);
+  assert.match(html, /孟清/);
+  assert.match(html, /处分撤回/);
+  assert.match(html, /成绩补录/);
+  assert.match(html, /保研资格复核/);
+  assert.match(html, /data-action="gu-record-association"/);
+  assert.doesNotMatch(html, /06-14|06-18|06-19|候选池刷新/);
+});
+
+test("a stale Gu comparison flag cannot expose source records before collection", () => {
+  for (const [saved, b4] of [[false, false], [false, true], [true, false]]) {
+    const html = Modals.renderGuTimelineModal(ctx({
+      guTimelineModal: true,
+      guComparisonVisible: true,
+      guNoticeSaved: saved
+    }, { has: (id) => id === "e09" && b4 }));
+    assert.doesNotMatch(html, /data-action="gu-record-association"|孟清|处分撤回|成绩补录/);
+    assert.match(html, /信息化实践贡献专项加分公示/);
+  }
 });

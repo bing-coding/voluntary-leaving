@@ -121,10 +121,11 @@
               <div>
                 <span>06-20 / 奖学金与竞赛</span>
                 <h3><button class="inspect-token ${state.guTimelineVisible ? "marked" : ""}" data-action="gu-news">顾天泽同学获信息化实践贡献专项加分</button></h3>
-                <p>附件：<button class="text-link ${has("e18") ? "marked" : ""}" data-action="gu-news">点击查看附件</button>。结合新闻发布时间和候选资格节点核验。</p>
+                <p>附件：<button class="text-link ${state.guNoticeSaved ? "marked" : ""}" data-action="gu-news">信息化实践贡献专项加分名单（最终版）</button></p>
               </div>
             </article>
-            ${has("e18") ? `<div class="notice" style="margin-top:12px">新闻附件已核验，可在本地取证夹查看证据 18。</div>` : ""}
+            ${has("e18") ? `<div class="notice" style="margin-top:12px">本地材料关联已记录，可在取证夹查看证据 18。</div>` : state.guNoticeSaved ? `<div class="notice" style="margin-top:12px">公示已保存${has("e09") ? "，可与 B4 调阅记录对照。" : "，可在取得相关材料后对照。"}</div>` : ""}
+            ${state.guNoticeSaved && has("e09") ? `<div class="actions"><button data-action="gu-compare">${has("e18") ? "查看材料对照" : "对照两份材料"}</button></div>` : ""}
           </div>
           <div class="portal-notice-board">
             <div class="portal-section-title"><strong>校园日常</strong><span>&gt;&gt;更多</span></div>
@@ -132,7 +133,6 @@
               <li><strong>宿舍文化节</strong><span>优秀寝室展示与楼栋自治经验交流。</span></li>
               <li><strong>食堂二楼改造</strong><span>06-25 起试运行错峰取餐动线。</span></li>
             </ul>
-            ${has("e18") ? `<div class="red-note">新闻附件显示：专项加分公示紧跟在处分预警撤回、成绩补录和推免候选资格复核之后。</div>` : ""}
           </div>
         </section>
       </div>`;

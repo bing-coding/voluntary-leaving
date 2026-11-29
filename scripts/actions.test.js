@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const Actions = require("./actions.js");
 const Rules = require("./rules.js");
+const State = require("./state.js");
 
 let fields = {};
 global.document = {
@@ -17,6 +18,7 @@ const EVIDENCE = {
   e09: {},
   e11: {},
   e14: {},
+  e18: {},
   e19: {},
   e20: {},
   e21: {}
@@ -44,6 +46,9 @@ function ctx(overrides = {}) {
     reviewError: "",
     noticeModal: "",
     interactionLockedUntil: 0,
+    guNoticeSaved: false,
+    guComparisonVisible: false,
+    guTimelineModal: false,
     ...overrides
   };
   const ended = [];
@@ -153,6 +158,95 @@ test("guide action keeps the session intro available", () => {
   Actions.handleAction(context, "guide-seen");
   assert.equal(context.state.guideSeen, true);
   assert.equal(context.state.introSeen, false);
+});
+
+for (const order of ["notice-first", "library-first"]) {
+  test(`Gu evidence requires both sources and explicit comparison (${order})`, () => {
+    const context = ctx();
+    const addEvidence = context.addEvidence;
+    let associationWrites = 0;
+    context.addEvidence = (id) => {
+      if (id === "e18") associationWrites += 1;
+      addEvidence(id);
+    };
+    const reload = () => {
+      const values = {};
+      const storage = {
+        getItem: (key) => values[key] ?? null,
+        setItem: (key, value) => { values[key] = value; }
+      };
+      State.saveState(context.state, { storage });
+      Object.assign(context.state, State.loadState({ storage, evidenceMap: EVIDENCE }));
+    };
+    const saveNotice = () => {
+      Actions.handleAction(context, "gu-news");
+      assert.equal(context.state.guTimelineModal, true);
+      assert.equal(context.state.guNoticeSaved, false);
+      assert.equal(context.state.evidence.includes("e18"), false);
+      Actions.handleAction(context, "gu-save-notice");
+      assert.equal(context.state.guNoticeSaved, true);
+      assert.equal(context.state.evidence.includes("e18"), false);
+      Actions.handleAction(context, "close-gu-timeline");
+    };
+    if (order === "notice-first") {
+      saveNotice();
+      Actions.handleAction(context, "gu-compare");
+      assert.equal(context.state.guComparisonVisible, false);
+      reload();
+      Actions.handleAction(context, "library-print");
+    } else {
+      Actions.handleAction(context, "library-print");
+      Actions.handleAction(context, "gu-compare");
+      assert.equal(context.state.guComparisonVisible, false);
+      reload();
+      saveNotice();
+    }
+    assert.deepEqual(context.state.evidence, ["e09"]);
+    Actions.handleAction(context, "gu-record-association");
+    assert.equal(context.state.evidence.includes("e18"), false);
+    Actions.handleAction(context, "gu-compare");
+    assert.equal(context.state.guComparisonVisible, true);
+    assert.equal(context.state.guTimelineModal, true);
+    assert.equal(context.state.evidence.includes("e18"), false);
+    Actions.handleAction(context, "gu-record-association");
+    assert.deepEqual(context.state.evidence, ["e09", "e18"]);
+    assert.equal(context.state.studentStatusRestored, false);
+    Actions.handleAction(context, "gu-record-association");
+    Actions.handleAction(context, "gu-save-notice");
+    Actions.handleAction(context, "library-print");
+    assert.deepEqual(context.state.evidence, ["e09", "e18"]);
+    assert.equal(associationWrites, 1);
+  });
+}
+
+test("Gu association cannot be formed from one source or the retired single-click action", () => {
+  for (const initial of [
+    {},
+    { guNoticeSaved: true },
+    { evidence: ["e09"] },
+    { guTimelineVisible: true, evidence: ["e09"] }
+  ]) {
+    const context = ctx({ ...initial, guComparisonVisible: true, guTimelineModal: true });
+    Actions.handleAction(context, "gu-record-association");
+    Actions.handleAction(context, "gu-timeline-node");
+    assert.equal(context.state.evidence.includes("e18"), false);
+  }
+  const closed = ctx({ guNoticeSaved: true, evidence: ["e09"], guComparisonVisible: true });
+  Actions.handleAction(closed, "gu-record-association");
+  assert.equal(closed.state.evidence.includes("e18"), false);
+});
+
+test("closing or reopening the public notice clears comparison state", () => {
+  const context = ctx({ guNoticeSaved: true, evidence: ["e09"] });
+  Actions.handleAction(context, "gu-compare");
+  Actions.handleAction(context, "close-gu-timeline");
+  assert.equal(context.state.guComparisonVisible, false);
+  assert.equal(context.state.guTimelineModal, false);
+  Actions.handleAction(context, "gu-compare");
+  Actions.handleAction(context, "gu-news");
+  assert.equal(context.state.guComparisonVisible, false);
+  assert.equal(context.state.guTimelineModal, true);
+  assert.equal(context.state.guNoticeSaved, true);
 });
 
 test("locked interaction only allows whitelisted close actions", () => {

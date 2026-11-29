@@ -2803,6 +2803,48 @@ textarea {
   color: var(--brand);
 }
 
+.gu-notice-record {
+  font-family: inherit;
+  line-height: 1.9;
+}
+
+.gu-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.gu-comparison-source {
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: #f7f9fb;
+}
+
+.gu-comparison-source h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--brand);
+}
+
+.gu-comparison-source p {
+  margin: 8px 0;
+  font-size: 13px;
+  text-indent: 0;
+  overflow-wrap: anywhere;
+}
+
+.gu-comparison-source mark {
+  background: #fff0bd;
+  color: #263442;
+}
+
+@media (max-width: 600px) {
+  .gu-comparison-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .flow-modal {
   width: min(1040px, 94vw);
   max-height: min(86vh, 860px);
