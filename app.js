@@ -293,8 +293,20 @@
       bind();
       return;
     }
+    // Keep the evidence reading position when transient feedback rebuilds the shell.
+    const evidenceScrollPositions = [".evidence-dock > .story-chains", ".evidence-dock .clue-term-list"].map((selector) => {
+      const element = app.querySelector(selector);
+      return { selector, top: element?.scrollTop || 0, left: element?.scrollLeft || 0 };
+    });
     app.innerHTML = renderShell();
     bind();
+    evidenceScrollPositions.forEach(({ selector, top, left }) => {
+      const element = app.querySelector(selector);
+      if (element) {
+        element.scrollTop = top;
+        element.scrollLeft = left;
+      }
+    });
   }
 
   function renderGuide() {

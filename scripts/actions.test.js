@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const Actions = require("./actions.js");
+const Rules = require("./rules.js");
 
 let fields = {};
 global.document = {
@@ -268,9 +269,11 @@ test("review actions select route evidence and submit rollback", () => {
 
 
 test("reset action requires confirmation", () => {
-  const context = ctx();
+  const context = ctx({ mobileNavOpen: true, mobileEvidenceOpen: true });
   Actions.handleAction(context, "reset");
   assert.equal(context.state.resetConfirmOpen, true);
+  assert.equal(context.state.mobileNavOpen, false);
+  assert.equal(context.state.mobileEvidenceOpen, false);
   assert.equal(context.state.reset, undefined);
 
   Actions.handleAction(context, "cancel-reset");
@@ -285,4 +288,26 @@ test("single unit review error hints at multi-system responsibility", () => {
   const context = ctx({ selectedUnit: "心理中心", selectedEvidence: ["e01", "e02", "e07"] });
   Actions.handleAction(context, "submit-review");
   assert.match(context.state.reviewError, /或许不是只有这个部门的问题/);
+});
+
+test("submitting an explicitly cleared manual selection stays on review", () => {
+  const context = ctx({
+    evidence: ["e01", "e02", "e07", "e09"],
+    selectedEvidence: [],
+    reviewSelectionMode: "manual"
+  });
+  context.reviewSubmittedEvidence = () => Rules.reviewSubmittedEvidence(context.state, EVIDENCE);
+  Actions.handleAction(context, "submit-review");
+  assert.deepEqual(context.ended, []);
+  assert.equal(context.state.permissionLevel, undefined);
+  assert.match(context.state.reviewError, /至少选择一份/);
+  assert.deepEqual(context.state.selectedEvidence, []);
+});
+
+test("submitting default empty progress still reaches the original ending", () => {
+  const context = ctx({ reviewSelectionMode: "flow" });
+  context.reviewSubmittedEvidence = () => Rules.reviewSubmittedEvidence(context.state, EVIDENCE);
+  Actions.handleAction(context, "submit-review");
+  assert.deepEqual(context.ended, ["default"]);
+  assert.equal(context.state.reviewError, "");
 });

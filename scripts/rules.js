@@ -66,6 +66,7 @@
     const selected = selectedEvidence.filter((id) => available.includes(id));
     if (state?.reviewSelectionMode === "flow") return flowReviewEvidence(state).filter((id) => evidenceMap[id]);
     if (state?.reviewSelectionMode === "all") return available;
+    if (state?.reviewSelectionMode === "manual") return selected;
     const currentFlowEvidence = flowReviewEvidence(state).filter((id) => evidenceMap[id]);
     const selectedLooksLikeFlowRoute = !state?.reviewSelectionMode
       && selected.length > 0

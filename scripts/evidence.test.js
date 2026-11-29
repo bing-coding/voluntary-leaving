@@ -13,7 +13,7 @@ function renderGame(saved = {}) {
     setItem: (key, value) => values.set(key, value),
     removeItem: (key) => values.delete(key)
   };
-  const app = { innerHTML: "" };
+  const app = { innerHTML: "", querySelector: () => null };
   const details = [];
   const document = {
     getElementById: (id) => id === "app" ? app : null,

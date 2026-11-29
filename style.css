@@ -1375,7 +1375,9 @@ textarea {
   color: #657487;
 }
 
-.spoiler-hint {
+.spoiler-hint,
+.portal-news-card .spoiler-hint,
+.library-record .spoiler-hint {
   color: #171717;
   background-color: #171717;
   border-radius: 2px;

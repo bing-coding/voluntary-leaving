@@ -66,7 +66,7 @@
     if (action === "close-mobile-panels") return setState({ mobileNavOpen: false, mobileEvidenceOpen: false }) || true;
     if (action === "toggle-risk-log") return setState({ riskLogExpanded: !state.riskLogExpanded }) || true;
     if (action === "close-search") return setState({ portalResults: [] }) || true;
-    if (action === "reset") return setState({ resetConfirmOpen: true }) || true;
+    if (action === "reset") return setState({ resetConfirmOpen: true, mobileNavOpen: false, mobileEvidenceOpen: false }) || true;
     if (action === "cancel-reset") return setState({ resetConfirmOpen: false }) || true;
     if (action === "confirm-reset") return resetGame() || true;
     if (action === "intro-seen") return setState({ introSeen: true }) || true;
@@ -480,6 +480,10 @@
     const { state, act, unlock, addRiskLog, end, reviewSubmittedEvidence, getEvidenceProfile, isLowRiskReviewRoute, REVIEW_ROUTE } = ctx;
     act(() => {
       const submittedEvidence = reviewSubmittedEvidence();
+      if (state.reviewSelectionMode === "manual" && submittedEvidence.length === 0) {
+        state.reviewError = "尚未选择复核附件，请至少选择一份材料后再提交。";
+        return;
+      }
       const profile = getEvidenceProfile(submittedEvidence);
       const selectedUnit = (state.selectedUnit || "多部门材料互相引用") === "不存在明确责任单位" ? "多部门材料互相引用" : (state.selectedUnit || "多部门材料互相引用");
       if (selectedUnit !== "多部门材料互相引用") {

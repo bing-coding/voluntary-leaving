@@ -62,3 +62,17 @@ test("flow review evidence strips sensitive materials from collected evidence", 
   const submitted = rules.flowReviewEvidence(state);
   assert.deepEqual(submitted, flowIds);
 });
+
+test("clearing manual review selection does not reattach collected evidence", () => {
+  const state = {
+    evidence: [...flowIds, "e08"],
+    selectedEvidence: [],
+    reviewSelectionMode: "manual"
+  };
+  assert.deepEqual(rules.reviewSubmittedEvidence(state, evidenceMap), []);
+});
+
+test("legacy empty selection still defaults to collected evidence", () => {
+  const state = { evidence: ["e01", "e08"], selectedEvidence: [] };
+  assert.deepEqual(rules.reviewSubmittedEvidence(state, evidenceMap), ["e01", "e08"]);
+});
