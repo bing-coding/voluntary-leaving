@@ -997,6 +997,55 @@ button:disabled {
   background: #eef3f7;
 }
 
+.public-icons-figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.public-icons-scroll {
+  overflow-x: auto;
+  border: 1px solid #dbe4ed;
+  background: #eef3f7;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.public-icons-scroll:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.portal-news-card .public-icons-scroll img {
+  display: block;
+  width: 100%;
+  min-width: 400px;
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border: 0;
+}
+
+.public-icons-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.public-icons-scroll::-webkit-scrollbar-track {
+  background: #eef3f7;
+}
+
+.public-icons-scroll::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: #91a9bf;
+}
+
+.public-icons-figure figcaption {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .portal-news-card span {
   color: var(--muted);
   font-size: 12px;

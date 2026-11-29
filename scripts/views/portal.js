@@ -172,7 +172,12 @@
           <div class="portal-news">
             <div class="portal-section-title"><strong>公开事项</strong><span>重点</span></div>
             <article class="portal-news-card compact">
-              <img src="./assets/portal_generated/portal_public_icon_tiles.jpg" alt="公开事项流程图" />
+              <figure class="public-icons-figure">
+                <div class="public-icons-scroll" tabindex="0" role="region" aria-label="公开事项图示，可横向滚动">
+                  <img src="./assets/portal_generated/portal_public_icon_tiles.jpg" alt="项目采购、政策文件、平台维护、会议纪要" draggable="false" />
+                </div>
+                <figcaption>左右滚动查看完整图示</figcaption>
+              </figure>
               <div>
                 <span>06-21 / 采购公示</span>
                 <h3><button class="inspect-token ${has("e19") ? "marked" : ""}" data-action="public-chain">学生事务数字化管理试点二期采购公示</button></h3>

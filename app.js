@@ -293,14 +293,14 @@
       bind();
       return;
     }
-    // Keep the evidence reading position when transient feedback rebuilds the shell.
-    const evidenceScrollPositions = [".evidence-dock > .story-chains", ".evidence-dock .clue-term-list"].map((selector) => {
+    // Keep reading positions when transient feedback rebuilds the shell.
+    const scrollPositions = [".evidence-dock > .story-chains", ".evidence-dock .clue-term-list", ".public-icons-scroll"].map((selector) => {
       const element = app.querySelector(selector);
       return { selector, top: element?.scrollTop || 0, left: element?.scrollLeft || 0 };
     });
     app.innerHTML = renderShell();
     bind();
-    evidenceScrollPositions.forEach(({ selector, top, left }) => {
+    scrollPositions.forEach(({ selector, top, left }) => {
       const element = app.querySelector(selector);
       if (element) {
         element.scrollTop = top;
