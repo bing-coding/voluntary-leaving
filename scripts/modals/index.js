@@ -1,4 +1,32 @@
 (function (root) {
+  function renderPdfPropertiesModal(ctx) {
+    const { state, h, has } = ctx;
+    if (!state.pdfMetaVisible) return "";
+    const authorMarked = state.pdfAuthorMarked || has("e02");
+    return h`
+      <div class="notice-modal-backdrop pdf-properties-backdrop" data-action="close-pdf-properties-backdrop">
+        <section class="notice-modal pdf-properties-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-properties-title" data-modal-panel="pdf-properties">
+          <div class="notice-modal-head">
+            <span id="pdf-properties-title">文档属性</span>
+            <button data-action="close-pdf-properties" data-close-control="pdf-properties" aria-label="关闭文档属性">×</button>
+          </div>
+          <div class="notice-modal-body">
+            <dl class="pdf-properties-list">
+              <div><dt>文件名称</dt><dd>自愿退学申请书.pdf</dd></div>
+              <div><dt>文件类型</dt><dd>PDF 文档</dd></div>
+              <div><dt>作者</dt><dd><button class="inspect-field ${authorMarked ? "marked" : ""}" data-action="pdf-author">xzy_admin</button></dd></div>
+              <div><dt>创建时间</dt><dd>2026-06-19 09:02:11</dd></div>
+              <div><dt>创建程序</dt><dd>QCU-Office-Template</dd></div>
+            </dl>
+            ${authorMarked ? `<div class="red-note">作者字段并非学生账号，且创建时间早于学生端提交时间。</div>` : ""}
+            <div class="actions pdf-properties-actions">
+              <button data-action="close-pdf-properties">关闭</button>
+            </div>
+          </div>
+        </section>
+      </div>`;
+  }
+
   function renderNoticeModal(ctx) {
     const { state, h } = ctx;
     if (!state.noticeModal) return "";
@@ -473,6 +501,7 @@
   }
 
   root.VoluntaryLeaveModals = {
+    renderPdfPropertiesModal,
     renderNoticeModal,
     renderAffairsEvidenceModal,
     renderTalkSourceModal,

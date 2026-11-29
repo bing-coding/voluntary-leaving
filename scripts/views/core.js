@@ -89,24 +89,15 @@
     const { state, inspected, has, h } = ctx;
     if (state.materialTab === "application") {
       return h`
-        <div class="${state.pdfMetaVisible ? "doc-view" : ""}">
-          <div class="card">
-            <div class="card-head">自愿退学申请书 <span class="tag">PDF 预览</span></div>
-            <div class="card-body">
-              <p>本人林华灿，因无法适应当前学习生活，经与家长、辅导员、学院充分沟通后，自愿申请退学，并理解离校后果。</p>
-              <div class="actions">
-                <button data-action="pdf-meta">查看 PDF 信息</button>
-              </div>
-              ${state.pdfMetaVisible ? `<div class="pdf-meta-table">
-                <div><span>Creator</span><button data-action="pdf-creator">QCU-Office-Template</button></div>
-                <div><span>Author</span><button class="inspect-field ${state.pdfAuthorMarked ? "marked" : ""}" data-action="pdf-author">xzy_admin</button></div>
-                <div><span>Created</span><button data-action="pdf-created">2026-06-19 09:02:11</button></div>
-              </div>
-              ${state.pdfAuthorMarked ? `<div class="red-note">作者字段并非学生账号，且创建时间早于学生端提交时间。</div>` : ""}` : ""}
-            </div>
+        <section class="card pdf-preview" aria-label="自愿退学申请书预览">
+          <div class="pdf-preview-toolbar">
+            <strong class="pdf-preview-filename">自愿退学申请书.pdf</strong>
+            <button data-action="pdf-meta" aria-haspopup="dialog">文档属性</button>
           </div>
-          ${state.pdfMetaVisible ? `<img class="asset" src="./assets/doc_withdrawal_application_scan_v3.jpg" alt="自愿退学申请书扫描件" />` : ""}
-        </div>`;
+          <div class="pdf-preview-paper">
+            <img src="./assets/doc_withdrawal_application_scan_v3.jpg" alt="自愿退学申请书扫描件" />
+          </div>
+        </section>`;
     }
     if (state.materialTab === "talk") {
       return h`

@@ -293,6 +293,8 @@
       bind();
       return;
     }
+    const previousPdfDialog = app.querySelector("[data-modal-panel='pdf-properties']");
+    const pdfFocusIndex = previousPdfDialog ? [...previousPdfDialog.querySelectorAll("button")].indexOf(document.activeElement) : -1;
     // Keep reading positions when transient feedback rebuilds the shell.
     const scrollPositions = [".evidence-dock > .story-chains", ".evidence-dock .clue-term-list", ".public-icons-scroll"].map((selector) => {
       const element = app.querySelector(selector);
@@ -307,6 +309,13 @@
         element.scrollLeft = left;
       }
     });
+    const pdfDialog = app.querySelector("[data-modal-panel='pdf-properties']");
+    if (pdfDialog) {
+      const focusTarget = pdfDialog.querySelectorAll("button")[Math.max(0, pdfFocusIndex)] || pdfDialog.querySelector("button");
+      focusTarget?.focus({ preventScroll: true });
+    } else if (previousPdfDialog) {
+      app.querySelector('[data-action="pdf-meta"]')?.focus({ preventScroll: true });
+    }
   }
 
   function renderGuide() {
@@ -387,7 +396,7 @@
   function renderShell() {
     const locked = isInteractionLocked();
     return h`
-      <div class="app-shell ${locked ? "is-locked" : ""} ${state.mobileNavOpen || state.mobileEvidenceOpen ? "mobile-panel-open" : ""}">
+      <div class="app-shell ${locked ? "is-locked" : ""} ${state.mobileNavOpen || state.mobileEvidenceOpen ? "mobile-panel-open" : ""}" ${state.pdfMetaVisible ? "inert" : ""}>
         <div class="utilitybar">
           <div>青川大学信息门户</div>
           <div>今日：2026-06-25　角色：学生　消息 <strong>0</strong>　退出</div>
@@ -440,6 +449,7 @@
         ${locked ? `<div class="interaction-guard" aria-live="polite">权限校验中，请稍候…</div>` : ""}
         ${renderPortalResults()}
       </div>
+      ${Modals.renderPdfPropertiesModal(createModalContext())}
       ${renderNoticeModal()}
       ${renderAffairsEvidenceModal()}
       ${renderTalkSourceModal()}
@@ -1259,7 +1269,23 @@
   }
 
   function handleGlobalKeydown(event) {
+    const pdfDialog = app.querySelector("[data-modal-panel='pdf-properties']");
+    if (event.key === "Tab" && pdfDialog) {
+      const buttons = [...pdfDialog.querySelectorAll("button:not([disabled])")];
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (!pdfDialog.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+      return;
+    }
     if (event.key !== "Escape") return;
+    if (state.pdfMetaVisible) {
+      event.preventDefault();
+      handleAction("close-pdf-properties");
+      return;
+    }
     if (state.mobileNavOpen || state.mobileEvidenceOpen) {
       event.preventDefault();
       setState({ mobileNavOpen: false, mobileEvidenceOpen: false });

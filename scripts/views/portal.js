@@ -176,7 +176,6 @@
                 <div class="public-icons-scroll" tabindex="0" role="region" aria-label="公开事项图示，可横向滚动">
                   <img src="./assets/portal_generated/portal_public_icon_tiles.jpg" alt="项目采购、政策文件、平台维护、会议纪要" draggable="false" />
                 </div>
-                <figcaption>左右滚动查看完整图示</figcaption>
               </figure>
               <div>
                 <span>06-21 / 采购公示</span>

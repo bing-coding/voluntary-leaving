@@ -3,6 +3,8 @@
     "reset",
     "close-notice",
     "close-notice-backdrop",
+    "close-pdf-properties",
+    "close-pdf-properties-backdrop",
     "close-library-egg",
     "close-forum-thread",
     "close-forum-pm",
@@ -32,6 +34,7 @@
     const { state, setState, resetGame } = ctx;
     const backdropCloseMap = {
       "close-notice-backdrop": "close-notice",
+      "close-pdf-properties-backdrop": "close-pdf-properties",
       "close-affairs-modal-backdrop": "close-affairs-modal",
       "close-talk-source-backdrop": "close-talk-source",
       "close-flow-modal-backdrop": "close-flow-modal",
@@ -44,6 +47,7 @@
     if (action === "notice-archive") return setState({ noticeModal: "archive" }) || true;
     if (action === "notice-service") return setState({ noticeModal: "service" }) || true;
     if (action === "close-notice") return setState({ noticeModal: "" }) || true;
+    if (action === "close-pdf-properties") return setState({ pdfMetaVisible: false }) || true;
     if (action === "close-affairs-modal") return setState({ affairsModal: "" }) || true;
     if (action === "open-talk-source") return setState({ talkSourceModal: true }) || true;
     if (action === "close-talk-source") return setState({ talkSourceModal: false }) || true;

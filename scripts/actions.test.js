@@ -141,6 +141,40 @@ function test(name, fn) {
   }
 }
 
+test("PDF properties preserve the author-only evidence interaction", () => {
+  const context = ctx({ pdfMetaVisible: false, pdfAuthorMarked: false });
+  Actions.handleAction(context, "pdf-meta");
+  assert.equal(context.state.pdfMetaVisible, true);
+  assert.deepEqual(context.state.evidence, []);
+  assert.match(context.state.riskLogs[0], /附件元数据/);
+
+  Actions.handleAction(context, "pdf-creator");
+  Actions.handleAction(context, "pdf-created");
+  assert.deepEqual(context.state.evidence, []);
+  Actions.handleAction(context, "close-pdf-properties");
+  assert.equal(context.state.pdfMetaVisible, false);
+  assert.deepEqual(context.state.evidence, []);
+
+  Actions.handleAction(context, "pdf-meta");
+  Actions.handleAction(context, "pdf-author");
+  assert.equal(context.state.pdfAuthorMarked, true);
+  assert.equal(context.state.pdfMetaVisible, true);
+  assert.deepEqual(context.state.evidence, ["e02"]);
+  Actions.handleAction(context, "pdf-author");
+  Actions.handleAction(context, "close-pdf-properties-backdrop");
+  assert.equal(context.state.pdfMetaVisible, false);
+  assert.deepEqual(context.state.evidence, ["e02"]);
+});
+
+test("PDF properties can close while interactions are locked", () => {
+  for (const action of ["close-pdf-properties", "close-pdf-properties-backdrop"]) {
+    const context = ctx({ pdfMetaVisible: true, interactionLockedUntil: Date.now() + 10000 });
+    Actions.handleAction(context, action);
+    assert.equal(context.state.pdfMetaVisible, false);
+    assert.deepEqual(context.state.evidence, []);
+  }
+});
+
 test("login action validates captcha and sets login state", () => {
   const context = ctx();
   fields["login-captcha"] = "bad";

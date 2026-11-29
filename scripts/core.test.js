@@ -50,10 +50,12 @@ test("academic view shows restored state and review shortcut", () => {
   assert.match(html, /提交复学后补充材料/);
 });
 
-test("materials application tab shows pdf metadata evidence", () => {
-  const html = CoreViews.renderMaterials(ctx({ materialTab: "application", pdfMetaVisible: true, pdfAuthorMarked: true }));
-  assert.match(html, /xzy_admin/);
-  assert.match(html, /作者字段并非学生账号/);
+test("application preview is available before opening document properties", () => {
+  const html = CoreViews.renderMaterials(ctx({ materialTab: "application" }));
+  assert.match(html, /自愿退学申请书\.pdf/);
+  assert.match(html, /data-action="pdf-meta" aria-haspopup="dialog">文档属性/);
+  assert.match(html, /doc_withdrawal_application_scan_v3\.jpg/);
+  assert.doesNotMatch(html, /xzy_admin|Creator|Author|Created|pdf-meta-table/);
 });
 
 test("materials psych tab shows restored course feedback source", () => {

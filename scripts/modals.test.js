@@ -68,6 +68,34 @@ test("notice modal renders selected notice", () => {
   assert.match(html, /data-action="close-notice"/);
 });
 
+test("PDF properties show Chinese fields only when opened", () => {
+  assert.equal(Modals.renderPdfPropertiesModal(ctx({ pdfMetaVisible: false })), "");
+  const html = Modals.renderPdfPropertiesModal(ctx({ pdfMetaVisible: true }));
+  assert.match(html, /role="dialog" aria-modal="true" aria-labelledby="pdf-properties-title"/);
+  assert.match(html, /id="pdf-properties-title">文档属性/);
+  for (const label of ["文件名称", "文件类型", "作者", "创建时间", "创建程序"]) {
+    assert.match(html, new RegExp(`<dt>${label}</dt>`));
+  }
+  assert.match(html, /自愿退学申请书\.pdf/);
+  assert.match(html, /data-action="pdf-author">xzy_admin/);
+  assert.match(html, /2026-06-19 09:02:11/);
+  assert.match(html, /QCU-Office-Template/);
+  assert.doesNotMatch(html, /<dt>(Creator|Author|Created)<\/dt>|inspect-field marked|作者字段并非学生账号/);
+  assert.equal((html.match(/data-action="close-pdf-properties"/g) || []).length, 2);
+  assert.match(html, /data-action="close-pdf-properties-backdrop"/);
+});
+
+test("PDF properties retain the recorded author clue after reopening or loading evidence", () => {
+  for (const context of [
+    ctx({ pdfMetaVisible: true, pdfAuthorMarked: true }),
+    ctx({ pdfMetaVisible: true }, { has: (id) => id === "e02" })
+  ]) {
+    const html = Modals.renderPdfPropertiesModal(context);
+    assert.match(html, /inspect-field marked/);
+    assert.match(html, /作者字段并非学生账号，且创建时间早于学生端提交时间/);
+  }
+});
+
 test("affairs evidence modal renders xzy variant", () => {
   const html = Modals.renderAffairsEvidenceModal(ctx({ affairsModal: "xzy" }));
   assert.match(html, /谈话材料历史版本记录/);
