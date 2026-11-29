@@ -3,7 +3,7 @@
     const { state, inspected, has, h, header } = ctx;
     const voluntaryPressure = Math.max(0, Math.min(4, (state.withdrawAttempts || 0) - 1));
     return h`
-      ${header(state.studentStatusRestored ? "学籍异动撤销回执" : "学籍异动终审提醒", state.studentStatusRestored ? "退学流程已回转至 0%。当前学籍状态：在籍。" : "离校手续完成度 87%。当前节点：本人最终确认。")}
+      ${header(state.studentStatusRestored ? "学籍变动撤销回执" : "学籍变动终审提醒", state.studentStatusRestored ? "退学流程已回转至 0%。当前学籍状态：在籍。" : "离校手续完成度 87%。当前节点：本人最终确认。")}
       <div class="panel-body">
         <div class="grid">
           <div class="card">
@@ -13,7 +13,7 @@
                 <div><span>申请人</span><span>林华灿</span></div>
                 <div><span>申请来源</span><span>学生端在线提交</span></div>
                 <div><span>提交时间</span><span>2026-06-24 02:13:47</span></div>
-                <div><span>流程编号</span><span>QCU-XJYD-20260619-0713</span></div>
+                <div><span>流程编号</span><span>QCU-XJBD-20260619-0713</span></div>
                 <div><span>当前状态</span><span>${state.studentStatusRestored ? "流程已退回并允许学生端撤销" : "本人最终确认"}</span></div>
               </div>
               <div class="actions">
@@ -62,7 +62,7 @@
         <div class="card" style="margin-top:12px"><div class="card-head">流程办理时间</div><div class="card-body"><div class="timeline-log">
           <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-19 09:08</span><strong>学院预审通过</strong></button>
           <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-19 09:10</span><strong>心理风险材料已补充</strong></button>
-          <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-19 09:11</span><strong>家长知情确认已上传</strong></button>
+          <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-19 09:17</span><strong>家长知情确认已上传</strong></button>
           <button class="timeline-row ${has("e01") ? "marked" : ""}" data-action="flow-early-node"><span>2026-06-24 02:13</span><strong>学生本人提交申请</strong></button>
         </div>${has("e01") ? `<div class="red-note">审核节点早于学生本人提交申请，流程时间线不成立。</div>` : `<p class="muted" style="margin-top:8px">点击任一办理时间或节点名称，核对流程顺序。</p>`}</div></div>
       </div>`;
@@ -113,7 +113,7 @@
         <div class="card">
           <div class="card-head">辅导员谈话记录 <span class="tag warn">仅摘要</span></div>
           <div class="card-body">
-            <p>学生表示<button class="inspect-token ${inspected("talk-quote") ? "marked" : ""}" data-action="talk-quote">“真的不想继续了”</button>，否则可能进行<strong>生命威胁</strong>，对后续学业安排抵触明显。同意其暂时离开学校环境。</p>
+            <p>学生表示<button class="inspect-token ${inspected("talk-quote") ? "marked" : ""}" data-action="talk-quote">“真的不想继续了”</button>，对后续学业安排抵触明显，存在<strong>轻生倾向</strong>。同意其暂时离开学校环境。</p>
             ${inspected("talk-quote") ? `<div class="kv compact-kv" style="margin-top:10px">
               <div><span>当前显示</span><span>摘要版</span></div>
               <div><span>来源记录</span><span>2026-06-12 13:40 谈话原始记录</span></div>
@@ -149,7 +149,7 @@
                   <div><span>反馈结果</span><span><button class="inspect-token ${has("e04") ? "marked" : ""}" data-action="survey-map">“不愿继续本课程学习” → “终止学业意愿”</button></span></div>` : `<div><span>内容项</span><span><button class="inspect-token" data-action="survey-map">“对****非常不满” …… “不愿继续****学习”</button></span></div>`}
                 </div>
                 ${!state.studentStatusRestored ? `<div class="unlock-box">
-                  <p>当前账号处于离校过渡期，仅能查看脱敏请求详情。完整原表需要在籍学生的课程平台权限。</p>
+                  <p>当前账号处于离校过渡期，仅能查看可公开内容。完整原表需要在籍学生的课程平台权限方可查看。</p>
                   <p>若退学流程回转并恢复学生身份，可重新核验此页面。</p>
                   <p>权限恢复后，可重新核验原始反馈来源并进入心理中心复核。</p>
                 </div>` : ""}
@@ -192,7 +192,7 @@
     const { state, inspected, has, h, header, renderRiskLogs, getAppealProfile, REVIEW_ROUTE } = ctx;
     const appealProfile = getAppealProfile();
     return h`
-      ${header("学生事务申诉工单", "工单流转期间，原学籍异动流程照常推进。")}
+      ${header("学生事务申诉工单", "工单流转期间，原学籍变动流程照常推进。")}
       <div class="panel-body">
         <div class="grid">
           <div class="card">
@@ -213,8 +213,8 @@
                 <strong>关怀处置依据已生成</strong>
                 <table class="table ambient-table">
                   <tr><th>触发项</th><td>重复提交异议 / 要求核对原始材料</td></tr>
-                  <tr><th>平台口径</th><td>对既有沟通结果不认可，存在持续对抗倾向</td></tr>
-                  <tr><th>处置建议</th><td>减少学生端反复确认，优先同步家长端风险提示</td></tr>
+                  <tr><th>平台口径</th><td>对既有处理结果不认可，存在持续对抗倾向</td></tr>
+                  <tr><th>处置建议</th><td>减少学生端反复确认，向家长端发出风险提示</td></tr>
                 </table>
                 <div class="actions"><button data-action="parent-cache">查看家长端知情状态</button></div>
               </div>` : ""}
@@ -261,7 +261,7 @@
             </div>
           </div>
         </div>
-        ${inspected("flow-loop") || has("e07") ? `<div class="card" style="margin-top:12px"><div class="card-head">责任闭环对比</div><div class="card-body"><table class="table"><tr><th>单位</th><th>处理依据</th><th>创建时间</th><th>IP 地址</th><th>所在位置</th></tr><tr><td>学院</td><td>PSY-20260619-021</td><td>09:08</td><td><button class="inspect-token ${has("e07") ? "marked" : ""}" data-action="flow-ip">10.18.4.27</button></td><td>学院行政楼 413 室</td></tr><tr><td>心理中心</td><td>XG-20260619-021</td><td>09:10</td><td><button class="inspect-token ${has("e07") ? "marked" : ""}" data-action="flow-ip">10.18.4.27</button></td><td>学院行政楼 413 室</td></tr><tr><td>教务处</td><td>XG-20260619-021</td><td>09:11</td><td><button class="inspect-token ${has("e07") ? "marked" : ""}" data-action="flow-ip">10.18.4.27</button></td><td>学院行政楼 413 室</td></tr></table>${has("e07") ? `<div class="red-note">三个责任单位来自同一内网地点，所谓“多部门独立审核”不成立。</div>` : `<p class="muted" style="margin-top:8px">点击任一重复 IP，标记多部门审核来自同一地点。</p>`}</div></div>` : ""}
+        ${inspected("flow-loop") || has("e07") ? `<div class="card" style="margin-top:12px"><div class="card-head">责任闭环对比</div><div class="card-body"><table class="table"><tr><th>单位</th><th>处理依据</th><th>创建时间</th><th>IP 地址</th><th>所在位置</th></tr><tr><td>学院</td><td>PSY-20260619-021</td><td>09:08</td><td><button class="inspect-token ${has("e07") ? "marked" : ""}" data-action="flow-ip">10.18.4.27</button></td><td>学院行政楼 413 室</td></tr><tr><td>心理中心</td><td>XG-20260619-021</td><td>09:10</td><td><button class="inspect-token ${has("e07") ? "marked" : ""}" data-action="flow-ip">10.18.4.27</button></td><td>学院行政楼 413 室</td></tr><tr><td>教务处</td><td>XG-20260619-021</td><td>09:11</td><td><button class="inspect-token ${has("e07") ? "marked" : ""}" data-action="flow-ip">10.18.4.27</button></td><td>学院行政楼 413 室</td></tr></table>${has("e07") ? `<div class="red-note">三个责任单位来自同一内网地点，所谓“多部门独立审核”不成立。</div>` : `<p class="muted" style="margin-top:8px">点击任一重复 IP，标记多部门审核指向同一IP地址。</p>`}</div></div>` : ""}
         ${state.studentStatusRestored ? `<div class="card" style="margin-top:12px">
           <div class="card-head">完整回转记录 <span class="tag ok">复核完成</span></div>
           <div class="card-body">
@@ -279,7 +279,7 @@
     const fields = [
       ["archive-source", "原始谈话", "老师，我真的不想继续了……我想退课。不然我真的要挂了！"],
       ["archive-summary", "模板摘要", "学生多次表达终止学业意愿，对后续安排抵触明显。"],
-      ["archive-parent", "家长端摘要", "同意学校建议学生暂时离校休整。"],
+      ["archive-parent", "家长端摘要", "同意学校建议学生暂时离校休息。"],
       ["archive-final", "教务归档", "家长同意学生自愿退学，本人已充分知悉后果。"],
       ["archive-risk", "心理标签", "对帮助抵触，反复申诉，网络言论风险偏高。"]
     ];

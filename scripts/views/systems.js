@@ -3,7 +3,7 @@
     const { inspected, h, header } = ctx;
     const profileVisible = inspected("psych-risk-profile");
     return h`
-      ${header("心理中心预约系统", "心理中心仅对现有材料出具风险提示，不参与学籍异动决定。")}
+      ${header("心理中心预约系统", "心理中心仅对现有材料出具风险提示，不参与学籍变动决定。")}
       <div class="panel-body">
         <div class="notice">若需调整学院意见，请先完成心理中心复核；心理中心复核需学院撤销转介单后发起。</div>
         <div class="card">
@@ -19,7 +19,7 @@
   function renderDorm(ctx) {
     const { h, header } = ctx;
     return h`
-      ${header("宿舍管理系统", "当前床位已进入离校释放流程。若需恢复，请由学院先撤销学籍异动。")}
+      ${header("宿舍管理系统", "当前床位已进入离校释放流程。若需恢复，请由学院先撤销学籍变动。")}
       <div class="panel-body">
         <div class="doc-view">
           <div class="card">
@@ -62,7 +62,7 @@
                 <div><span>调阅对象</span><strong>顾天泽相关学生事务旧档</strong></div>
                 <div><span>同批目录</span><strong>处分撤回记录、成绩补录单、保研资格复核表、综合测评加分附件</strong></div>
                 <div><span>经办审核</span><strong>周启明</strong></div>
-                <p>打印残页只能确认调阅关系和同批目录。候选排名缓存需到信息公开或统一检索中继续核验。</p>
+                <p>打印残页只能确认调阅关系和同批目录。候选排名历史需到信息公开或统一检索中继续核验。</p>
               </div>` : inspected("library-hit") ? "" : `<p class="muted">公开馆藏无结果。</p>`}
               ${state.studentStatusRestored ? `<div class="restored-material">
                 <strong>复学后可见：B4 处置附件目录</strong>
@@ -207,7 +207,7 @@
               </div>
               <ol class="forum-pm-lines">
                 <li><span>孟清在查顾天泽撤回处分、成绩补录和保研复核的事。</span></li>
-                <li><span>尾号 713 的东西会被锁，长期休学只是学生端口径。</span></li>
+                <li><span>尾号 713 的东西会被锁，长期休学只是给学生的说法。</span></li>
                 <li><span>公开搜姓名没用，把 B4、0713、guest_404 一起搜；候选排名缓存跟图书馆打印残页在一起。</span></li>
                 <li><span>有些附件只有身份变回学生以后才露出来。现在看到的，只是影子。</span></li>
               </ol>
@@ -229,8 +229,8 @@
             <div class="card-head">关于规范网络发言的提醒</div>
             <div class="card-body">
               <div class="kv">
-                <div><span>发送时间</span><span>2026-06-18 08:30</span></div>
-                <div><span>已读时间</span><span>2026-06-18 08:01</span></div>
+                <div><span>发送时间</span><span>2026-06-18 08:01</span></div>
+                <div><span>已读时间</span><span>2026-06-18 08:30</span></div>
               </div>
               <div class="actions">
                 <button data-action="mail-rule">查看邮箱规则</button>
@@ -278,7 +278,7 @@
               </div>
               <p>学生近期多次缺勤，深夜出入封闭区域，对学校老师帮助存在抵触，在网络平台发布未经核实信息，拒绝完成心理咨询安排。</p>
               <div class="archive-result">
-                <div>回执按钮快照：<button class="inspect-token ${inspected("parent-care") ? "marked" : ""}" data-action="parent-care">我已知情，同意学校建议学生暂时离校休整。</button></div>
+                <div>回执按钮快照：<button class="inspect-token ${inspected("parent-care") ? "marked" : ""}" data-action="parent-care">我已知情，同意学校建议学生暂时离校休息。</button></div>
                 <div>教务归档同步结果：<button class="inspect-token ${inspected("parent-withdraw") ? "marked" : ""}" data-action="parent-withdraw">家长同意学生自愿退学。</button></div>
               </div>
               <div class="actions">
@@ -286,10 +286,10 @@
               </div>
               ${profileVisible ? `<div class="archive-result" style="margin-top:10px">
                 <div>随附风险说明：缺勤、夜间出入、拒绝心理咨询和网络发帖被合并为“持续关注”。</div>
-                <div>家长端展示：中风险，建议暂时离校休整。</div>
+                <div>家长端展示：中风险，建议暂时离校休息。</div>
                 <div>归档同步：风险说明被并入“自愿退学”材料链。</div>
               </div>` : ""}
-              ${has("e12") ? `<div class="red-note">家长端确认的是“暂时离校休整”，教务归档却改写为“同意自愿退学”。</div>` : ""}
+              ${has("e12") ? `<div class="red-note">家长端确认的是“暂时离校休息”，教务归档却改写为“同意自愿退学”。</div>` : ""}
             </div>
           </div>
           ${profileVisible ? `<img class="asset" src="./assets/ui_parent_portal_cache_v3.jpg" alt="家长端小程序缓存页" />` : ""}

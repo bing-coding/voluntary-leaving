@@ -56,7 +56,7 @@ test("life view shows Gu timeline evidence state", () => {
 
 test("public view shows restored OCR entry and candidate cache", () => {
   const html = PortalViews.renderPublic(ctx({ evidence: ["e09", "e20", "e21"], studentStatusRestored: true }));
-  assert.match(html, /推免候选排名缓存/);
+  assert.match(html, /推免候选名单历史/);
   assert.match(html, /周启明会议纪要完整 OCR/);
   assert.match(html, /会议议题/);
 });
@@ -64,6 +64,6 @@ test("public view shows restored OCR entry and candidate cache", () => {
 test("public view marks recommendation cache ready after restored status and B4 source", () => {
   const html = PortalViews.renderPublic(ctx({ evidence: ["e09"], studentStatusRestored: true }));
   assert.match(html, /可核验/);
-  assert.match(html, /核验推免候选缓存/);
+  assert.match(html, /核验推免候选名单历史记录/);
   assert.doesNotMatch(html, /需要先取得 B4 调阅来源/);
 });

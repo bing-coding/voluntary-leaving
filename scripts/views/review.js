@@ -107,7 +107,7 @@
       ? `审核早于本人申请；多部门记录来自同一内网地点；家长端与教务归档口径不一致，申诉被写入关注标签。${portalLine}${submittedHas("e21") ? "候选名单缓存显示，离校过渡状态触发资格移除。" : ""}据此，现有记录不足以证明本人作出完整、独立的离校确认。`
       : "复核陈述未生成。";
     return h`
-      ${header("学籍异动终审复核", "先选复核口径，再确认本次提交附件。")}
+      ${header("学籍变动终审复核", "先选复核口径，再确认本次提交附件。")}
       <div class="panel-body">
         ${!state.studentStatusRestored ? `<div class="notice">建议先只提交流程有效性材料，把 B4、论坛、邮箱、采购、推免线索留到在籍权限恢复后再补。${submittedHas("e01") ? "" : " 仍缺节点顺序：请回到教务首页，核对流程办理时间。"}</div>` : ""}
         ${state.studentStatusRestored ? `<div class="notice">学籍状态已恢复为在籍。现在可以提交复学后补充调查材料，不必再次证明自己没有自愿离校。</div>
@@ -116,7 +116,7 @@
           <span>${has("e04") ? "已核验课程反馈来源" : "材料归档 / 心理转介单：核验课程反馈来源，解锁心理中心"}</span>
           <span>${has("e17") ? "已记录 B4 附件目录" : "图书馆：记录 B4 附件目录"}</span>
           <span>${has("e20") ? "已查看会议纪要 OCR" : "信息公开：查看周启明会议纪要完整 OCR"}</span>
-          <span>${has("e21") ? "已核验推免候选缓存" : "信息公开：核验推免候选缓存"}</span>
+          <span>${has("e21") ? "已核验推免候选名单历史记录" : "信息公开：核验推免候选名单历史记录"}</span>
         </div>` : lowRiskReady ? `<div class="notice">本次附件只指向退学流程本身，复核通过后将进入多部门回转。</div>` : flowReady ? `<div class="notice danger">流程矛盾已经接近完整，但本次附件夹带 B4、顾天泽或舆情缓存，可能被并入舆情处置。</div>` : ""}
         <div class="card">
           <div class="card-head">本次复核策略 <span class="tag ${evidenceProfile.riskLabel === "较低" ? "ok" : evidenceProfile.riskLabel === "中" ? "warn" : "danger"}">提交风险${evidenceProfile.riskLabel}</span></div>

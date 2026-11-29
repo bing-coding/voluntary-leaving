@@ -33,14 +33,14 @@
             </article>
           </div>
           <div class="portal-notice-board">
-            <div class="portal-section-title"><strong>材料证明</strong><span>历史版本</span></div>
+            <div class="portal-section-title"><strong>材料申请</strong><span>历史版本</span></div>
             <ul class="portal-list">
               <li><strong>勤工助学</strong><span>本周岗位结算已开放查询。</span></li>
-              <li><strong>材料证明</strong><span>学生组织证明可在线申请。</span></li>
+              <li><strong>组织证明</strong><span>学生组织证明可在线申请。</span></li>
             </ul>
             <div class="actions"><button data-action="xzy-draft">查看谈话材料历史版本</button></div>
             ${has("e15") ? `<div class="archive-result" style="margin-top:10px"><div>交接记录：GCZ-2024-discipline-withdraw 由学院学生工作办公室接收。</div><div>同批缓存：recommend_rank_cache 由学院学生工作办公室接收。</div><div>接收人：周启明。</div></div>` : ""}
-            ${has("e16") ? `<div class="archive-result" style="margin-top:10px"><div>历史草稿：事项范围为课程退选与休整说明。</div><div>撤回记录：xzy_admin 撤回原草稿。</div><div>补录结果：学院学生工作办公室补录为离校意愿。</div></div>` : ""}
+            ${has("e16") ? `<div class="archive-result" style="margin-top:10px"><div>历史草稿：事项范围为课程退选与休息说明。</div><div>撤回记录：xzy_admin 撤回原草稿。</div><div>补录结果：学院学生工作办公室补录为离校意愿。</div></div>` : ""}
           </div>
         </section>
       </div>`;
@@ -80,8 +80,8 @@
             ${inspected("life-fragments") ? `<div class="archive-result" style="margin-top:10px">
               <div>课程留言：林华灿说“不想继续了”，指的是课程项目。</div>
               <div>量表记录：拒填心理量表被归入“抵触帮助”。</div>
-              <div>夜间出入：B4 与校医院记录被合并为异常出入。</div>
-              <div>论坛发帖：询问顾天泽处分预警，被记为传播未经核实信息。</div>
+              <div>夜间出入：B4维修区域出入与校医院记录被合并为异常出入。</div>
+              <div>论坛发帖：询问顾天泽处分事件，被记为传播未经核实信息。</div>
             </div>` : ""}
           </div>
           <div class="portal-notice-board">
@@ -104,7 +104,7 @@
             <div class="portal-feature-copy">
               <span>学院风采 / 优秀学生</span>
               <h2>信管学院学生团队完成学生事务数据治理演示</h2>
-              <p>项目展示学生代表顾天泽分享“信息化实践贡献”经验，学院领导出席活动。</p>
+              <p>项目展示  ·学生代表顾天泽分享“信息化实践贡献”经验，学院领导出席活动。</p>
               <button class="primary" data-action="gu-news">查看新闻详情</button>
             </div>
           </div>
@@ -117,17 +117,17 @@
           <div class="portal-news">
             <div class="portal-section-title"><strong>重点新闻</strong><span>1 条</span></div>
             <article class="portal-news-card">
-              <img src="./assets/portal_generated/portal_gu_award_thumb.jpg" alt="推免候选缓存截图" />
+              <img src="./assets/portal_generated/portal_gu_award_thumb.jpg" alt="推免候选截图" />
               <div>
                 <span>06-20 / 奖学金与竞赛</span>
                 <h3><button class="inspect-token ${state.guTimelineVisible ? "marked" : ""}" data-action="gu-news">顾天泽同学获信息化实践贡献专项加分</button></h3>
-                <p>附件为 <button class="text-link ${has("e18") ? "marked" : ""}" data-action="gu-news">信息化实践贡献加分名单最终版</button>，需结合新闻发布时间和候选资格节点核验。</p>
+                <p>附件：<button class="text-link ${has("e18") ? "marked" : ""}" data-action="gu-news">点击查看附件</button>。结合新闻发布时间和候选资格节点核验。</p>
               </div>
             </article>
             ${has("e18") ? `<div class="notice" style="margin-top:12px">新闻附件已核验，可在本地取证夹查看证据 18。</div>` : ""}
           </div>
           <div class="portal-notice-board">
-            <div class="portal-section-title"><strong>校园日常</strong><span>普通噪音</span></div>
+            <div class="portal-section-title"><strong>校园日常</strong><span>&gt;&gt;更多</span></div>
             <ul class="portal-list">
               <li><strong>宿舍文化节</strong><span>优秀寝室展示与楼栋自治经验交流。</span></li>
               <li><strong>食堂二楼改造</strong><span>06-25 起试运行错峰取餐动线。</span></li>
@@ -151,7 +151,7 @@
     const recommendCacheHint = recommendCacheReady
       ? "已具备在籍权限和 B4 调阅来源，可核验候选池缓存版本。"
       : state.studentStatusRestored
-        ? "公开页只显示最终名单，不显示候选池缓存版本。需要先取得 B4 调阅来源。"
+        ? "公开页只显示最终名单，不显示候选名单历史版本。需要先取得 B4 调阅来源。"
         : "当前账号仍处于离校过渡期，只能看到最终名单。候选池缓存需恢复在籍权限后核验。";
     return h`
       ${header("信息公开", "采购公示、会议纪要、推免政策与公开事项查询。", `<span class="tag">OPEN-INFO</span>`)}
@@ -175,29 +175,29 @@
               <img src="./assets/portal_generated/portal_public_icon_tiles.jpg" alt="公开事项流程图" />
               <div>
                 <span>06-21 / 采购公示</span>
-                <h3><button class="inspect-token ${has("e19") ? "marked" : ""}" data-action="public-chain">学生事务数字化治理试点二期采购公示</button></h3>
+                <h3><button class="inspect-token ${has("e19") ? "marked" : ""}" data-action="public-chain">学生事务数字化管理试点二期采购公示</button></h3>
                 <p>公开附件包含采购结果、合作备案和项目会议纪要。需打开附件交叉核验。</p>
               </div>
             </article>
             ${has("e19") ? `<div class="notice" style="margin-top:12px">公开附件关系已核验，可在本地取证夹查看证据 19。</div>` : ""}
           </div>
           <div class="portal-notice-board">
-            <div class="portal-section-title"><strong>推免候选缓存</strong><span>${recommendCacheStatus}</span></div>
+            <div class="portal-section-title"><strong>推免候选</strong><span>${recommendCacheStatus}</span></div>
             ${has("e21") ? `<div class="archive-result">
-              <div>推免候选排名缓存 · 来源：信息公开缓存版本 / B4 调阅来源交叉核验</div>
-              <div>缓存 A / 2026-06-18 23:40：林华灿 排名 12，顾天泽 排名 13，顾天泽后补成绩待复核。</div>
-              <div>缓存 B / 2026-06-19 09:11：林华灿状态写入离校过渡期，系统自动剔除候选资格。</div>
-              <div>缓存 B / 2026-06-19 09:12：顾天泽排名上移，信息化实践贡献加分附件改为已确认。</div>
-              <div>缓存备注：候选人需具备持续在校培养条件，学生状态异常可自动触发候选资格移除。</div>
+              <div>推免候选名单历史 · 来源：信息公开历史版本 / B4 调阅来源交叉核验</div>
+              <div>记录 A / 2026-06-18 23:40：林华灿 排名 12，顾天泽 排名 13，顾天泽后补成绩待复核。</div>
+              <div>记录 B / 2026-06-19 09:11：林华灿状态写入离校过渡期，系统自动剔除候选资格。</div>
+              <div>记录 B / 2026-06-19 09:12：顾天泽排名上移，信息化实践贡献加分附件改为已确认。</div>
+              <div>备注：候选人需具备持续在校培养条件，学生状态异常时自动触发候选资格移除。</div>
             </div>` : `<div class="muted" style="padding:10px">
               <p style="margin:0">${recommendCacheHint}</p>
-              ${recommendCacheReady ? `<div class="actions" style="margin-top:10px"><button class="primary" data-action="search-recommend-cache">核验推免候选缓存</button></div>` : ""}
+              ${recommendCacheReady ? `<div class="actions" style="margin-top:10px"><button class="primary" data-action="search-recommend-cache">核验推免候选名单历史记录</button></div>` : ""}
             </div>`}
             ${state.studentStatusRestored ? `<div class="restored-material">
               <strong>复学后可见：周启明会议纪要完整 OCR</strong>
               <p>当前学籍状态已恢复为在籍，可核验此前被折叠的会议纪要附件。</p>
               <div class="actions"><button class="primary" data-action="public-full-ocr">${has("e20") ? "重新查看完整 OCR" : "查看完整 OCR"}</button></div>
-              ${has("e20") ? `<div class="archive-result"><div>会议议题：学生状态同步异常与候选池刷新顺序。</div><div>参会单位：教务处、学工部、信息办、学院学生工作办公室。</div><div>纪要意见：单端材料不得直接定性，需保留来源端口和生成时间。</div><div>待办事项：候选池刷新前，先完成学生状态回滚或冻结说明。</div><div>周启明批注：先处理状态，再刷新候选池。</div></div>` : ""}
+              ${has("e20") ? `<div class="archive-result"><div>会议议题：学生状态同步异常与候选名单刷新顺序。</div><div>参会单位：教务处、学工部、信息办、学院学生工作办公室。</div><div>会议纪要：单个材料不得直接定性，需保留来源端口和生成时间。</div><div>待办事项：候选名单刷新前，先完成学生状态回滚或冻结说明。</div><div>周启明批注：先处理学生状态，再刷新候选名单。</div></div>` : ""}
             </div>` : ""}
           </div>
         </section>

@@ -9,7 +9,7 @@ const header = (title, desc, tag = "") => `<div class="panel-head"><div><h1>${ti
 const EVIDENCE = {
   e01: ["证据 01", "流程节点时间错误", ""],
   e02: ["证据 02", "申请书创建者不是本人", ""],
-  e07: ["证据 07", "多部门审核来自同一地点", ""]
+  e07: ["证据 07", "多部门审核指向同一IP地址", ""]
 };
 
 function ctx(state = {}) {

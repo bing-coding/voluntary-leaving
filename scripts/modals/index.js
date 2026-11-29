@@ -8,7 +8,7 @@
         dept: "教务处、信息化办公室",
         date: "2026-06-24",
         body: [
-          "学校将于 2026 年 x 月 x 日 00:00 起集中归档近期学籍异动流程。",
+          "学校将于 2026 年 x 月 x 日 00:00 起集中归档近期学籍变动流程。",
           "处于离校、休学、退学、转专业等状态的学生，请及时登录综合教务服务平台核对待办事项。",
           "请各学院辅导员、教学秘书提醒相关学生及家长关注系统通知，避免影响后续材料核验。"
         ],
@@ -19,7 +19,7 @@
         dept: "学生工作部、教务处",
         date: "2026-06-23",
         body: [
-          "为提升办理效率，即日起涉及学籍异动、心理转介、住宿调整、奖助资格、图书清退、校园卡结算等事项，原则上通过学校网上办事大厅统一发起。",
+          "为提升办理效率，即日起涉及学籍变动、心理转介、住宿调整、奖助资格、图书清退、校园卡结算等事项，原则上通过学校网上办事大厅统一发起。",
           "补充说明或异议材料请在对应页面上传，请勿多系统重复提交。",
           "已进入终审或归档阶段的流程，部分原始材料可能暂不开放查看，如需核对请联系责任部门。"
         ],
@@ -67,7 +67,7 @@
         tag: "材料归档 / 历史版本缓存",
         evidence: "证据 16 · 谈话草稿被撤回补录",
         body: [
-          ["历史草稿", "事项范围为课程退选与休整说明"],
+          ["历史草稿", "事项范围为课程退选与休息说明"],
           ["撤回记录", "xzy_admin 撤回原草稿"],
           ["补录结果", "学院学生工作办公室补录为离校意愿"],
           ["系统备注", "历史版本由 xzy_admin 撤回，归档摘要由学院学生工作办公室补录"],
@@ -92,7 +92,7 @@
               <div class="version-compare">
                 <div>
                   <span>历史草稿 A</span>
-                  <strong>课程退选 / 休整说明</strong>
+                  <strong>课程退选 / 休息说明</strong>
                   <p>草稿保留事项范围，没有形成退学确认。</p>
                 </div>
                 <div>
@@ -156,7 +156,7 @@
               <div><strong>林华灿</strong><p><strong>不然我真的要挂了！</strong></p></div>
               <div><strong>许知遥</strong><p>我理解，你先冷静一下。</p></div>
             </div>
-            <div class="red-note">归档摘要把“挂科”的口语表达改写成生命威胁，并省略了“我想退课”的限定语境。</div>
+            <div class="red-note">归档摘要把“挂科”的口语表达改写成轻生倾向，并省略了“我想退课”的限定语境。</div>
             <div class="notice-attachment">已写入本地取证夹：证据 03 · 谈话摘要断章取义</div>
             <div class="actions" style="justify-content:flex-end">
               <button class="primary" data-action="close-talk-source">我已查看</button>
@@ -222,8 +222,8 @@
             <button data-action="close-public-chain" data-close-control="public-chain" aria-label="关闭公开附件">×</button>
           </div>
           <div class="notice-modal-body">
-            <h2>学生事务数字化治理试点二期采购公示</h2>
-            <div class="notice-meta">公开批次：2026 年学生事务数字化治理试点二期　附件状态：公开摘要</div>
+            <h2>学生事务数字化管理试点二期采购公示</h2>
+            <div class="notice-meta">公开批次：2026 年学生事务数字化管理试点二期　附件状态：公开摘要</div>
             <div class="public-doc-grid">
               <button class="archive-field ${selected("supplier") ? "selected" : ""}" data-action="public-chain-field-supplier">
                 <span>中标供应商</span>
@@ -267,7 +267,7 @@
               <div>06-19：推免候选资格复核完成，候选池刷新。</div>
               <div>06-20：信息化实践贡献专项加分公示发布，附件为加分名单最终版。</div>
             </div>
-            <p class="muted" style="margin-top:10px">附件发布时间需与前序撤回、补录、复核记录一并留存。</p>
+            <p class="muted" style="margin-top:10px">附件发布时间将与前序撤回、补录、复核记录一并留存。</p>
             <div class="actions" style="justify-content:flex-end">
               <button class="${has("e18") ? "" : "primary"}" data-action="gu-timeline-node">${has("e18") ? "重新查看发布节点" : "标记发布节点"}</button>
             </div>
@@ -423,19 +423,19 @@
       <div class="notice-modal-backdrop" data-action="close-restore-notice-backdrop">
         <section class="notice-modal" role="dialog" aria-modal="true" aria-label="撤销申请已接收" data-modal-panel="restore-notice">
           <div class="notice-modal-head">
-            <span>学籍异动撤销回执</span>
+            <span>学籍变动撤销回执</span>
             <button data-action="close-restore-notice" data-close-control="restore" aria-label="关闭回执">×</button>
           </div>
           <div class="notice-modal-body">
             <h2>撤销申请已接收</h2>
-            <div class="notice-meta">回执编号：XJYD-0713-ROLLBACK　状态：在籍学生</div>
+            <div class="notice-meta">回执编号：XJBD-0713-ROLLBACK　状态：在籍学生</div>
             <p>学籍状态已恢复为在籍，离校过渡期权限调整已撤回。</p>
             <p>部分此前显示“无权限查看”的材料，已允许以学生身份重新核验。</p>
             <div class="notice-attachment">新增可核验范围：图书馆封闭馆藏附件、学工完整流转记录、信息公开会议纪要 OCR。</div>
             <div class="archive-result" style="margin-top:10px">
               <div>下一步 1：回到材料归档，重新核验心理转介单的课程反馈来源，以解锁心理中心。</div>
               <div>下一步 2：回到图书馆，记录 B4 附件目录。</div>
-              <div>下一步 3：进入信息公开，查看完整 OCR 与推免候选缓存。</div>
+              <div>下一步 3：进入信息公开，查看完整 OCR 与推免候选名单历史记录。</div>
             </div>
             <div class="actions" style="justify-content:flex-end">
               <button class="primary" data-action="close-restore-notice">继续调查</button>
